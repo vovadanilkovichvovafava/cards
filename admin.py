@@ -471,6 +471,17 @@ class Admin:
             return 200, {"ok": True}
         if path == "/cards":
             return 200, self.cards(int(q.get("days", 30) or 30))
+        if path == "/card-order" and method == "GET":
+            return 200, {"ok": True, "order": self.store.card_order()}
+        if path == "/card-order" and method == "POST":
+            if not can_edit:
+                return 403, {"ok": False, "error": "Наблюдатель не может менять порядок"}
+            uid, keys = str(data.get("uid", "")), data.get("keys")
+            if not re.match(r"^[a-z0-9_-]{1,40}$", uid) or not isinstance(keys, list) or len(keys) > 3000 \
+                    or not all(isinstance(k, str) and re.match(r"^[A-Za-z0-9_-]{1,60}:(common|special|bonus)$", k) for k in keys):
+                return 400, {"ok": False, "error": "Некорректный порядок"}
+            self.store.set_card_order(uid, list(dict.fromkeys(keys)))
+            return 200, {"ok": True}
         if path == "/errors":
             return 200, self.errors(int(q.get("days", 7) or 7))
         if path == "/team":

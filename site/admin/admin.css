@@ -217,3 +217,28 @@ a { color: inherit; }
 .copybox { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .7); }
 .copybox .panel { width: min(640px, 100%); display: grid; gap: 10px; }
 .copybox textarea { width: 100%; min-height: 50vh; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: #0b0a0f; color: var(--text); font: 12px/1.45 ui-monospace, monospace; box-sizing: border-box; }
+
+/* --- порядок карточек в коллекции --- */
+.ord__unis { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.ord__unis .chip { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line2); background: var(--panel); text-decoration: none; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ord__unis .chip.is-on { background: var(--red); border-color: var(--red); color: #fff; }
+.ord__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding-bottom: 120px; }
+.ord__card { position: relative; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
+.ord__card img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 8px; background: #000; pointer-events: none; }
+.ord__card b { font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; }
+.ord__card small { color: var(--muted); font-size: 11px; }
+.ord__n { position: absolute; top: 10px; left: 10px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: rgba(0, 0, 0, .75); font: 700 12px/24px var(--body); font-style: normal; text-align: center; }
+.ord__mv { display: flex; gap: 4px; margin-top: 4px; }
+.ord__mv button { flex: 1; height: 28px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel2); cursor: pointer; }
+.ord__mv button:disabled { opacity: .3; cursor: default; }
+.ord__card.is-drag { z-index: 30; cursor: grabbing; border-color: var(--red2); box-shadow: 0 18px 40px -10px #000, 0 0 0 2px var(--red2); transition: none; pointer-events: none; }
+.is-dragging .ord__card:not(.is-drag) { transition: transform .15s; }
+.ord__bar { position: fixed; z-index: 15; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 16px; background: rgba(14, 12, 18, .96); border-top: 1px solid var(--line); }
+.ord__bar .muted { flex: 1 1 100%; font-size: 12px; }
+.ord__bar .btn--red { flex: 1; }
+@media (min-width: 900px) {
+  .ord__grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .ord__bar { left: 232px; bottom: 0; }
+  .ord__bar .muted { flex: 1 1 auto; }
+  .ord__bar .btn--red { flex: none; }
+}

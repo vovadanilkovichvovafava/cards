@@ -91,6 +91,8 @@ class Store:
             )""")
         # Встроенные коллекции, скрытые с сайта через бота (их нельзя удалить — они в коде сайта)
         self.conn.run("CREATE TABLE IF NOT EXISTS hidden_collections (uid TEXT PRIMARY KEY)")
+        # Порядок карточек внутри коллекции, заданный в админке перетаскиванием: keys — JSON-список «персонаж:версия»
+        self.conn.run("CREATE TABLE IF NOT EXISTS card_order (uid TEXT PRIMARY KEY, keys TEXT NOT NULL)")
 
     def run(self, sql, **params):
         # Одно соединение на весь сервер; при обрыве — переподключаемся один раз
@@ -144,6 +146,23 @@ class Store:
     def relay_get(self, admin_msg):
         rows = self.run("SELECT user_chat FROM relay WHERE admin_msg = :m", m=admin_msg)
         return rows[0][0] if rows else None
+
+    # --- порядок карточек в коллекциях (админка → «Карточки» → «Порядок») ---
+    def card_order(self):
+        out = {}
+        for uid, keys in self.run("SELECT uid, keys FROM card_order"):
+            try:
+                out[uid] = json.loads(keys)
+            except Exception:
+                pass
+        return out
+
+    def set_card_order(self, uid, keys):
+        if keys:
+            self.run("""INSERT INTO card_order (uid, keys) VALUES (:u, :k)
+                        ON CONFLICT (uid) DO UPDATE SET keys = :k""", u=uid, k=json.dumps(keys))
+        else:
+            self.run("DELETE FROM card_order WHERE uid = :u", u=uid)
 
     # --- коллекции из бота: id на сайте — «c<номер>» ---
     def collections(self):

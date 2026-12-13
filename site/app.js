@@ -507,6 +507,17 @@
   const WORKS = CHARACTERS.flatMap((c) =>
     rarityOrder(Object.keys(c.variants)).map((rarity) => ({ c, rarity, a: c.variants[rarity][0], b: c.variants[rarity][1] }))
   );
+  // Порядок карточек в коллекции, заданный в админке перетаскиванием. Карточки, которых нет в списке
+  // (добавлены позже), — в конце, в обычном порядке
+  Object.entries(window.CARD_ORDER || {}).forEach(([uid, keys]) => {
+    if (!Array.isArray(keys)) return;
+    const pos = new Map(keys.map((k, i) => [k, i]));
+    const slots = [];
+    WORKS.forEach((w, i) => w.c.universe === uid && slots.push(i));
+    const sorted = slots.map((i, n) => ({ w: WORKS[i], n }))
+      .sort((a, b) => (pos.has(workKey(a.w)) ? pos.get(workKey(a.w)) : 1e6 + a.n) - (pos.has(workKey(b.w)) ? pos.get(workKey(b.w)) : 1e6 + b.n));
+    slots.forEach((i, n) => (WORKS[i] = sorted[n].w));
+  });
 
   // ---------------------------------------------------------------
   //  Витрина первого экрана: коллекции на подиумах.

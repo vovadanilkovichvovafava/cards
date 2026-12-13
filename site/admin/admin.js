@@ -223,6 +223,7 @@
       if (path === "/sessions") return await viewSessions(q);
       if (path === "/orders") return await viewOrders(q);
       if (path === "/cards") return await viewCards(q);
+      if (path === "/order") return await viewOrder(q);
       if (path === "/errors") return await viewErrors(q);
       if (path === "/team") return await viewTeam();
       return await viewOverview(q);
@@ -520,12 +521,154 @@
     const days = +(q.get("days") || 30);
     const main = shell("#/cards", `<div class="top"><h1>Карточки</h1>${seg(PERIODS.slice(1).concat([[365, "Год"]]), days, "days")}</div><div class="empty">Считаем…</div>`);
     const d = await api(`/cards?days=${days}`);
-    main.innerHTML = `<div class="top"><h1>Карточки</h1>${seg(PERIODS.slice(1).concat([[365, "Год"]]), days, "days")}
+    main.innerHTML = `<div class="top"><h1>Карточки</h1><a class="btn btn--sm" href="#/order">${ico("card")}Порядок в коллекциях</a>${seg(PERIODS.slice(1).concat([[365, "Год"]]), days, "days")}
       <div class="top__sub">Какие карточки открывают в окне товара и сколько из них доходит до корзины</div></div>
       <div class="panel tbl-wrap">${d.items.length ? `<table class="tbl"><thead><tr><th>Карточка</th><th>Коллекция</th><th class="n">Открыли</th><th class="n">Людей</th><th class="n">В корзину</th><th class="n">♥</th><th class="n">Конверсия</th></tr></thead>
         <tbody>${d.items.map((c) => `<tr><td><b>${esc(c.name)}</b></td><td class="muted">${esc(c.uni)}</td><td class="n">${num(c.opens)}</td><td class="n">${num(c.people)}</td><td class="n">${num(c.carts)}</td><td class="n">${num(c.favs)}</td><td class="n">${pct(c.carts, c.people)}</td></tr>`).join("")}</tbody></table>`
         : '<div class="empty">Пока никто не открывал карточки за этот период</div>'}</div>`;
     $$("[data-days]", main).forEach((b) => b.addEventListener("click", () => (location.hash = `#/cards?days=${b.dataset.days}`)));
+  }
+
+  // ------------------------------------------------------------------
+  //  Порядок карточек в коллекциях: перетаскиваешь — так они и стоят на сайте
+  //  (слева направо, сверху вниз). Карточки берём из тех же файлов, что и сайт.
+  // ------------------------------------------------------------------
+  const loadScript = (src) => new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = ok; s.onerror = () => fail(new Error("Не загрузился " + src));
+    document.head.appendChild(s);
+  });
+  let catalog = null, ordAbort = null;
+  async function loadCatalog() {
+    if (catalog) return catalog;
+    await loadScript("/data.js?admin=" + Date.now());
+    await loadScript("/catalog.js?admin=" + Date.now());
+    const unis = window.UNIVERSES.map((u) => ({ id: u.id, name: u.name, back: u.back }));
+    (window.EXTRA_UNIVERSES || []).forEach((u) => unis.some((x) => x.id === u.id) || unis.push({ id: u.id, name: u.name, back: u.back }));
+    const hidden = new Set(window.HIDDEN_UNIVERSES || []);
+    // Как на сайте (app.js): карточка из бота с именем уже известного героя — новая версия этого героя
+    const chars = window.CHARACTERS.map((c) => ({ id: c.id, universe: c.universe, name: c.nameRu || c.name, variants: { ...c.variants } }));
+    (window.EXTRA_CARDS || []).forEach(({ id, universe, name, rarity }) => {
+      if (!unis.some((u) => u.id === universe)) return;
+      const pair = [`assets/cards/db/${id}-a.jpg?v=3`];
+      let c = chars.find((x) => x.universe === universe && x.name.toLowerCase() === name.toLowerCase());
+      if (c) c.variants[rarity] = pair;
+      else chars.push((c = { id: `db${id}`, universe, name, variants: { [rarity]: pair } }));
+    });
+    const R = { common: "Обычная", special: "Особая", bonus: "Бонус" };
+    const works = chars.flatMap((c) => Object.keys(R).filter((r) => c.variants[r])
+      .map((r) => ({ key: `${c.id}:${r}`, universe: c.universe, name: c.name, rarity: R[r], img: "/" + c.variants[r][0].replace("assets/cards/", "assets/cards/sm/") })));
+    return (catalog = { unis: unis.filter((u) => !hidden.has(u.id)), works });
+  }
+
+  async function viewOrder(q) {
+    const main = shell("#/cards", `<div class="top"><h1>Порядок карточек</h1></div><div class="empty">Загружаем карточки…</div>`);
+    const [cat, d] = await Promise.all([loadCatalog(), api("/card-order")]);
+    const uid = q.get("u") && cat.unis.some((u) => u.id === q.get("u")) ? q.get("u") : cat.unis[0]?.id;
+    const saved = d.order[uid] || [];
+    const byKey = new Map(cat.works.filter((w) => w.universe === uid).map((w) => [w.key, w]));
+    // Как на сайте: сначала по сохранённому порядку, новые карточки — в конце
+    let list = [...saved.filter((k) => byKey.has(k)), ...[...byKey.keys()].filter((k) => !saved.includes(k))];
+    const initial = list.join("|");
+    const canEdit = me.role !== "viewer";
+    main.innerHTML = `<div class="top"><a class="btn btn--sm btn--ghost" href="#/cards">${ico("back")}Карточки</a><h1>Порядок карточек</h1>
+        <div class="top__sub">${canEdit ? "Перетащи карточку на нужное место (на телефоне — подержи и тащи) или двигай стрелками. Так они и встанут в коллекции на сайте: слева направо, сверху вниз." : "Менять порядок может владелец или админ."}</div></div>
+      <div class="ord__unis">${cat.unis.map((u) => `<a href="#/order?u=${encodeURIComponent(u.id)}" class="chip ${u.id === uid ? "is-on" : ""}">${esc(u.name)}</a>`).join("")}</div>
+      <div class="ord__grid" id="ordGrid"></div>
+      ${canEdit ? `<div class="ord__bar"><span class="muted" id="ordState"></span>
+        <button class="btn btn--ghost btn--sm" id="ordReset">Как было по умолчанию</button>
+        <button class="btn btn--red" id="ordSave" disabled>Сохранить порядок</button></div>` : ""}`;
+    const grid = $("#ordGrid", main);
+    const dirty = () => list.join("|") !== initial;
+    function draw() {
+      grid.innerHTML = list.length ? list.map((k, i) => {
+        const w = byKey.get(k);
+        return `<div class="ord__card" data-k="${esc(k)}"><i class="ord__n">${i + 1}</i><img src="${esc(w.img)}" alt="" draggable="false" loading="lazy">
+          <b>${esc(w.name)}</b><small>${esc(w.rarity)}</small>
+          ${canEdit ? `<span class="ord__mv"><button type="button" data-mv="-1" aria-label="Левее" ${i ? "" : "disabled"}>←</button><button type="button" data-mv="1" aria-label="Правее" ${i < list.length - 1 ? "" : "disabled"}>→</button></span>` : ""}</div>`;
+      }).join("") : '<div class="empty">В этой коллекции пока нет карточек</div>';
+      if (canEdit) {
+        $("#ordSave", main).disabled = !dirty();
+        $("#ordState", main).textContent = dirty() ? "Есть несохранённые изменения" : saved.length ? "Порядок сохранён" : "Сейчас порядок по умолчанию";
+      }
+    }
+    draw();
+    if (!canEdit) return;
+    const move = (from, to) => { if (to < 0 || to >= list.length || from === to) return; const [k] = list.splice(from, 1); list.splice(to, 0, k); draw(); };
+    grid.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-mv]");
+      if (!b) return;
+      const i = list.indexOf(b.closest("[data-k]").dataset.k);
+      move(i, i + +b.dataset.mv);
+    });
+    // Перетаскивание: мышью — сразу, пальцем — после короткого удержания (иначе страницу не пролистать)
+    let drag = null;
+    ordAbort?.abort();
+    ordAbort = new AbortController();
+    const sig = { signal: ordAbort.signal };
+    grid.addEventListener("contextmenu", (e) => e.preventDefault());
+    grid.addEventListener("pointerdown", (e) => {
+      const card = e.target.closest(".ord__card");
+      if (!card || e.target.closest("button") || e.button > 0) return;
+      const start = () => {
+        const r = card.getBoundingClientRect();
+        drag = { card, k: card.dataset.k, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, id: e.pointerId };
+        card.classList.add("is-drag");
+        card.style.width = r.width + "px";
+        grid.classList.add("is-dragging");
+        try { card.setPointerCapture(e.pointerId); } catch {}
+        place(e.clientX, e.clientY);
+        navigator.vibrate?.(15);
+      };
+      if (e.pointerType === "mouse") { e.preventDefault(); start(); }
+      else {
+        const t = setTimeout(start, 280), sx = e.clientX, sy = e.clientY;
+        const cancel = (ev) => { if (ev.type !== "pointermove" || Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) { clearTimeout(t); off(); } };
+        const off = () => ["pointermove", "pointerup", "pointercancel"].forEach((n) => removeEventListener(n, cancel));
+        ["pointermove", "pointerup", "pointercancel"].forEach((n) => addEventListener(n, cancel));
+      }
+    });
+    function place(x, y) {
+      drag.card.style.transform = "";
+      const r = drag.card.getBoundingClientRect();
+      drag.card.style.transform = `translate(${x - drag.dx - r.left}px, ${y - drag.dy - r.top}px)`;
+    }
+    // пока тащим пальцем — страница не листается
+    grid.addEventListener("touchmove", (e) => { if (drag) e.preventDefault(); }, { passive: false });
+    addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // карточка под пальцем/курсором — на её место и ставим
+      drag.card.style.visibility = "hidden";
+      const under = document.elementFromPoint(e.clientX, e.clientY)?.closest(".ord__card");
+      drag.card.style.visibility = "";
+      if (under && under !== drag.card) {
+        const to = list.indexOf(under.dataset.k), from = list.indexOf(drag.k);
+        list.splice(from, 1); list.splice(to, 0, drag.k);
+        const cards = [...grid.children];
+        grid.insertBefore(drag.card, to > from ? cards[to].nextSibling : cards[to]);
+        [...grid.children].forEach((c, i) => ($(".ord__n", c).textContent = i + 1));
+      }
+      place(e.clientX, e.clientY);
+      // у края экрана — прокручиваем
+      if (e.clientY < 70) scrollBy(0, -12); else if (e.clientY > innerHeight - 90) scrollBy(0, 12);
+    }, sig);
+    const drop = () => { if (!drag) return; drag = null; grid.classList.remove("is-dragging"); draw(); };
+    addEventListener("pointerup", drop, sig);
+    addEventListener("pointercancel", drop, sig);
+    $("#ordReset", main).addEventListener("click", () => {
+      list = [...byKey.keys()];
+      draw();
+    });
+    $("#ordSave", main).addEventListener("click", async (e) => {
+      e.currentTarget.disabled = true;
+      try {
+        const isDefault = list.join("|") === [...byKey.keys()].join("|");
+        await api("/card-order", { uid, keys: isDefault ? [] : list });
+        toast("Порядок сохранён — на сайте он уже такой");
+        route();
+      } catch (err) { toast(err.message); draw(); }
+    });
+    addEventListener("beforeunload", (e) => { if (location.hash.startsWith("#/order") && dirty()) e.preventDefault(); }, sig);
   }
 
   // ------------------------------------------------------------------

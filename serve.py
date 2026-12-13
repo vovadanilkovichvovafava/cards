@@ -160,6 +160,16 @@ def hidden_collections():
         return []
 
 
+def card_order():
+    if not STORE:
+        return {}
+    try:
+        return STORE.card_order()
+    except Exception as e:
+        print("db error:", e, file=sys.stderr)
+        return {}
+
+
 def extra_collections():
     if not STORE:
         return []
@@ -303,7 +313,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             body = ("window.EXTRA_UNIVERSES = " + json.dumps(extra_collections(), ensure_ascii=False) + ";\n"
                     "window.EXTRA_CARDS = " + json.dumps(extra_cards(), ensure_ascii=False) + ";\n"
                     "window.COLLECTION_BACKS = " + json.dumps(back_overrides()) + ";\n"
-                    "window.HIDDEN_UNIVERSES = " + json.dumps(hidden_collections()) + ";\n").encode()
+                    "window.HIDDEN_UNIVERSES = " + json.dumps(hidden_collections()) + ";\n"
+                    "window.CARD_ORDER = " + json.dumps(card_order(), ensure_ascii=False) + ";\n").encode()
             return self.send_body(200, "application/javascript; charset=utf-8", body)
         # Страницы цен больше нет — старые ссылки ведут на «Как это работает»
         if path_only.rstrip("/") in ("/prices", "/prices.html"):

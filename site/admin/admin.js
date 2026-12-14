@@ -6,7 +6,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const ROLE = { owner: "Владелец", admin: "Админ", viewer: "Наблюдатель" };
-  const STATUS = { new: "Новый", work: "В работе", sent: "Отправлен", done: "Получен", cancel: "Отменён" };
+  const STATUS = { work: "В работе", done: "Готово", cancel: "Отказ", sent: "Отправлен", new: "Старый, без решения" };
   const STATUS_TAG = { new: "tag--red", work: "tag--amber", sent: "tag--blue", done: "tag--green", cancel: "" };
   let me = null, timers = [], player = null, badges = { online: 0, new_orders: 0 };
 
@@ -184,7 +184,7 @@
     app.innerHTML = `<div class="shell"><aside class="side">
       <div class="side__brand">Aniverse <span>Flip</span><small>админка магазина</small></div>
       <nav class="nav">${NAV.map(([h, i, t]) => `<a href="${h}" class="${h === active ? "is-on" : ""}">${ico(i)}<span>${t}</span>${
-        h === "#/sessions" && badges.online ? `<i class="nav__dot" title="Сейчас на сайте">${badges.online}</i>` : h === "#/orders" && badges.new_orders ? `<i class="nav__dot" title="Новые заказы">${badges.new_orders}</i>` : ""}</a>`).join("")}</nav>
+        h === "#/sessions" && badges.online ? `<i class="nav__dot" title="Сейчас на сайте">${badges.online}</i>` : h === "#/orders" && badges.new_orders ? `<i class="nav__dot" title="Заказы в работе">${badges.new_orders}</i>` : ""}</a>`).join("")}</nav>
       <div class="side__me"><b>${esc(me.name)}</b><span>${esc(ROLE[me.role])} · ${esc(me.email)}</span><br><button class="btn btn--sm btn--ghost" data-logout>${ico("out")}Выйти</button></div>
       </aside><main class="main">${html}</main></div>`;
     $$("[data-logout]").forEach((b) => b.addEventListener("click", logout));
@@ -548,20 +548,20 @@
     const d = await api(own ? `/revenue?from=${encodeURIComponent(q.get("from"))}&to=${encodeURIComponent(q.get("to") || q.get("from"))}` : `/revenue?days=${+period || 30}`);
     const [c0, ...rest] = d.currencies;
     const range = `${dayLabel(d.from)} ${d.from.slice(0, 4)} — ${dayLabel(d.to)} ${d.to.slice(0, 4)}`;
-    main.innerHTML = head(`<div class="top__sub">${esc(range)} · считаем сумму за карточки без доставки, отменённые заказы не входят</div>`) + (c0 ? `
+    main.innerHTML = head(`<div class="top__sub">${esc(range)} · выручка — заказы со статусом «Готово», сумма за карточки без доставки</div>`) + (c0 ? `
       <div class="kpis">
-        <div class="kpi kpi--green"><div class="kpi__k">Выручка</div><div class="kpi__v">${esc(money(c0.cur, c0.total))}</div><div class="kpi__s">${plural(c0.orders, "заказ", "заказа", "заказов")}</div></div>
-        <div class="kpi"><div class="kpi__k">Отправлено и получено</div><div class="kpi__v">${esc(money(c0.cur, c0.confirmed))}</div><div class="kpi__s">статусы «Отправлен», «Получен»</div></div>
-        <div class="kpi"><div class="kpi__k">Новые и в работе</div><div class="kpi__v">${esc(money(c0.cur, c0.pending))}</div><div class="kpi__s">ещё не отправлены</div></div>
-        <div class="kpi"><div class="kpi__k">Средний чек</div><div class="kpi__v">${esc(money(c0.cur, c0.avg))}</div><div class="kpi__s">на один заказ</div></div>
-        ${rest.map((c) => `<div class="kpi"><div class="kpi__k">Ещё в ${esc({ RUB: "рублях РФ", USD: "долларах", EUR: "евро", BYN: "BYN" }[c.cur] || c.cur)}</div><div class="kpi__v">${esc(money(c.cur, c.total))}</div><div class="kpi__s">${plural(c.orders, "заказ", "заказа", "заказов")}, средний ${esc(money(c.cur, c.avg))}</div></div>`).join("")}
-        ${d.cancelled ? `<div class="kpi"><div class="kpi__k">Отменено</div><div class="kpi__v">${num(d.cancelled)}</div><div class="kpi__s">не входят в выручку</div></div>` : ""}
+        <div class="kpi kpi--green"><div class="kpi__k">Выручка</div><div class="kpi__v">${esc(money(c0.cur, c0.total))}</div><div class="kpi__s">${plural(c0.orders, "заказ", "заказа", "заказов")} «Готово»</div></div>
+        <div class="kpi"><div class="kpi__k">Средний чек</div><div class="kpi__v">${esc(money(c0.cur, c0.avg))}</div><div class="kpi__s">на один оплаченный заказ</div></div>
+        <div class="kpi"><div class="kpi__k">В работе</div><div class="kpi__v">${esc(money(c0.cur, c0.pending))}</div><div class="kpi__s">${plural(c0.pending_orders, "заказ ждёт", "заказа ждут", "заказов ждут")} решения</div></div>
+        <div class="kpi"><div class="kpi__k">Отказ</div><div class="kpi__v">${num(d.cancelled)}</div><div class="kpi__s">не стали брать — конверсия ${pct(d.orders, d.orders + d.cancelled)}</div></div>
+        ${rest.map((c) => `<div class="kpi"><div class="kpi__k">Ещё в ${esc({ RUB: "рублях РФ", USD: "долларах", EUR: "евро", BYN: "BYN" }[c.cur] || c.cur)}</div><div class="kpi__v">${esc(money(c.cur, c.total))}</div><div class="kpi__s">${plural(c.orders, "заказ", "заказа", "заказов")} «Готово»${c.pending_orders ? `, ещё ${num(c.pending_orders)} в работе` : ""}</div></div>`).join("")}
       </div>
       <div class="cols">
         <div class="panel chart"><h2>Выручка ${d.unit === "month" ? "по месяцам" : "по дням"}${rest.length ? `, ${esc(c0.cur)}` : ""}</h2>${revChart(d.series, c0.cur, d.unit)}</div>
         <div class="panel"><h2>Что покупали</h2>${rank(d.top.map((t) => ({ k: t.k, n: t.qty })))}<div class="muted" style="margin-top:8px;font-size:12px">в штуках, по заказам из корзины и окна карточки</div></div>
       </div>
-      ${d.unpriced ? `<div class="muted" style="font-size:12px">Без суммы в тексте заказа: ${num(d.unpriced)} — в выручку не попали.</div>` : ""}`
+      ${d.unpriced ? `<div class="muted" style="font-size:12px">Без суммы в тексте заказа: ${num(d.unpriced)} — в выручку не попали.</div>` : ""}
+      ${d.undecided ? `<div class="muted" style="font-size:12px;margin-top:4px">Старые заказы без решения: ${num(d.undecided)} — в цифры не входят. Если нужно, поменяй им статус во вкладке «Заказы».</div>` : ""}`
       : '<div class="empty">За этот период заказов нет</div>');
     const f = $("#revOwn", main);
     f.from.value = q.get("from") || d.from;

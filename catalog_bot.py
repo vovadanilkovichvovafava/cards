@@ -25,14 +25,19 @@ import urllib.request
 ROOT = os.path.dirname(os.path.abspath(__file__))
 RARITY = {"common": "Обычная", "special": "Особая", "bonus": "Бонус"}
 # Постоянная клавиатура внизу чата заказов: кнопка = команда, печатать ничего не нужно
-ADMIN_KEYS = [["📚 Коллекции", "➕ Новая коллекция"],
+ADMIN_KEYS = [["📋 Заказы в работе"],
+              ["📚 Коллекции", "➕ Новая коллекция"],
               ["🗂 Карточки из бота", "📝 Описание героя"],
               ["⭐ Отзывы", "🔑 Пригласить в админку"],
               ["❓ Помощь", "✖️ Отмена"]]
-KEY_COMMANDS = {"📚 Коллекции": "/collections", "➕ Новая коллекция": "/collection", "🗂 Карточки из бота": "/list",
+KEY_COMMANDS = {"📋 Заказы в работе": "/orders", "📚 Коллекции": "/collections", "➕ Новая коллекция": "/collection", "🗂 Карточки из бота": "/list",
                 "📝 Описание героя": "/about", "⭐ Отзывы": "/reviews", "🔑 Пригласить в админку": "/admin",
                 "❓ Помощь": "/help", "✖️ Отмена": "/cancel"}
 MAX_IMAGE = 8 * 1024 * 1024
+# Каждый вечер в это время (Минск/Москва) бот присылает Владу заказы «В работе» — по одному, с кнопками
+DIGEST_HOUR = 22
+DIGEST_TZ = "Europe/Moscow"
+ORDER_DONE = {"done": "✅ Готово", "work": "⏳ Оставил в работе — пришлю снова завтра в 22:00", "cancel": "❌ Отказ"}
 
 
 # ---------------------------------------------------------------
@@ -233,6 +238,7 @@ class Bot:
         self.into = {}   # chat_id → (id, название) коллекции, куда сейчас добавляются карточки
         self.greeted = {}
         self.keys_shown = False  # клавиатуру Владу показываем один раз за запуск (дальше Telegram её помнит)
+        self.digest_checked = 0
         self.flood = {}    # антифлуд покупателей  # покупателям «передали» пишем один раз за запуск
 
     def api(self, method, **fields):
@@ -335,6 +341,66 @@ class Bot:
                 self.say(chat, "Внизу чата — кнопки со всеми действиями бота.", keyboard=True)
         self.on_admin(chat, msg, text)
 
+    # --- вечерний разбор заказов: каждый «В работе» — отдельным сообщением с кнопками ---
+    def order_text(self, oid):
+        rows = self.store.run(f"""SELECT id, to_char(created_at AT TIME ZONE '{DIGEST_TZ}', 'DD.MM HH24:MI'), name, contact, comment,
+                                         lines, total, status FROM orders WHERE id = :i""", i=oid)
+        if not rows:
+            return None, None
+        oid, when, name, contact, comment, lines, total, status = rows[0]
+        if isinstance(lines, str):
+            lines = json.loads(lines)
+        parts = [f"🧾 Заказ №{oid} · {when}", f"👤 {name} — {contact}" if name else f"👤 {contact}", ""] + [str(l) for l in lines or []]
+        if comment:
+            parts += ["", f"💬 {comment}"]
+        return "\n".join(parts).strip(), status
+
+    @staticmethod
+    def order_buttons(oid):
+        return [[{"text": "✅ Готово", "callback_data": f"ord:done:{oid}"}, {"text": "⏳ В работе", "callback_data": f"ord:work:{oid}"},
+                 {"text": "❌ Отказ", "callback_data": f"ord:cancel:{oid}"}]]
+
+    def send_orders(self, chat, evening=False):
+        ids = [r[0] for r in self.store.run("SELECT id FROM orders WHERE status = 'work' ORDER BY id")]
+        if not ids:
+            return self.say(chat, "🕙 Заказов в работе нет — всё разобрано." if evening else "Заказов в работе нет — всё разобрано.")
+        self.say(chat, f"🕙 Разбор заказов: {len(ids)} в работе.\n"
+                       "По каждому нажми: ✅ Готово — купил и оплатил, ⏳ В работе — ещё решает (пришлю завтра снова), ❌ Отказ — не стал брать.")
+        for oid in ids:
+            text, _ = self.order_text(oid)
+            if text:
+                self.say(chat, text[:4000], self.order_buttons(oid))
+                time.sleep(0.4)  # Telegram не любит много сообщений подряд
+
+    def on_order_button(self, chat, status, oid, message_id):
+        if status == "edit":
+            text, _ = self.order_text(oid)
+            return text and self.api("editMessageText", chat_id=chat, message_id=message_id, text=text[:4000],
+                                     reply_markup={"inline_keyboard": self.order_buttons(oid)})
+        if status not in ORDER_DONE:
+            return
+        self.store.run("UPDATE orders SET status = :s WHERE id = :i", s=status, i=oid)
+        text, _ = self.order_text(oid)
+        if not text:
+            return self.say(chat, f"Заказ №{oid} не найден.")
+        stamp = self.store.run(f"SELECT to_char(now() AT TIME ZONE '{DIGEST_TZ}', 'HH24:MI')")[0][0]
+        self.api("editMessageText", chat_id=chat, message_id=message_id, text=f"{text}\n\n{ORDER_DONE[status]} · {stamp}"[:4090],
+                 reply_markup={"inline_keyboard": [[{"text": "↩️ Изменить", "callback_data": f"ord:edit:{oid}"}]]})
+
+    def maybe_digest(self):
+        """Раз в день в 22:00 — разбор заказов. День отмечаем в базе, чтобы перезапуск сервера не прислал его второй раз."""
+        if time.time() - self.digest_checked < 30:
+            return
+        self.digest_checked = time.time()
+        hour, today = self.store.run(f"""SELECT to_char(now() AT TIME ZONE '{DIGEST_TZ}', 'HH24'),
+                                               to_char(now() AT TIME ZONE '{DIGEST_TZ}', 'YYYY-MM-DD')""")[0]
+        if int(hour) < DIGEST_HOUR:
+            return
+        if not self.store.run("""INSERT INTO admin_meta (k, v) VALUES ('orders_digest_day', :d)
+                                 ON CONFLICT (k) DO UPDATE SET v = :d WHERE admin_meta.v <> :d RETURNING v""", d=today):
+            return
+        self.send_orders(self.admin, evening=True)
+
     def on_customer(self, chat, msg, text):
         now = time.time()
         hits = [t for t in self.flood.get(chat, []) if now - t < 600]
@@ -376,6 +442,7 @@ class Bot:
                                   "/list — карточки и коллекции из бота (там же удаление)\n"
                                   "/collections — все коллекции: сменить рубашку, удалить или скрыть с сайта\n"
                                   "/about — описание персонажа для окна карточки на сайте\n"
+                                  "/orders — заказы «В работе»: по каждому Готово / В работе / Отказ (сам приходит каждый день в 22:00)\n"
                                   "/reviews — последние отзывы с сайта (ответить, скрыть)\n"
                                   "/widget — тест: интерактивная карточка заказа (новое в Telegram)\n"
                                   "/admin — ссылка-приглашение в админку сайта\n/cancel — отменить добавление", keyboard=True)
@@ -407,6 +474,8 @@ class Bot:
             return self.ask_about(chat)
         if text == "/admin":
             return self.admin_invite(chat)
+        if text == "/orders":
+            return self.send_orders(chat)
         if text == "/reviews":
             return self.show_reviews(chat)
         if text == "/widget":
@@ -499,6 +568,11 @@ class Bot:
             self.state[chat] = {"step": "about", "id": int(value), "name": name}
             return self.say(chat, f"Напиши описание для «{name}» — 2–4 предложения о персонаже. "
                                   "Пришли «-», чтобы убрать своё описание, или /skip.")
+        if kind == "ord":
+            status, _, oid = value.partition(":")
+            if oid.isdigit():
+                return self.on_order_button(chat, status, int(oid), message_id)
+            return
         if kind in ("rv", "rvh", "rvs", "rvd") and self.reviews and value.isdigit():
             return self.on_review_button(chat, kind, int(value), message_id)
         if kind == "inv" and value in ("owner", "admin", "viewer"):
@@ -712,6 +786,10 @@ class Bot:
                 if waiting:
                     print("bot: now polling", file=sys.stderr)
                 waiting = False
+                try:
+                    self.maybe_digest()
+                except Exception as e:
+                    print("bot: orders digest failed:", e, file=sys.stderr)
                 for upd in self.api("getUpdates", offset=offset, timeout=50, allowed_updates=["message", "callback_query", "widget_query"]):
                     offset = upd["update_id"] + 1
                     try:

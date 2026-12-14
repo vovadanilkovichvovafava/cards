@@ -264,6 +264,10 @@ class Admin:
                         run(f"DELETE FROM {t} WHERE visit = :s", s=vid)
                     run("DELETE FROM visits WHERE id = :s", s=vid)
                 run("INSERT INTO admin_meta (k, v) VALUES ('bots_v2', :n) ON CONFLICT (k) DO NOTHING", n=str(len(bots)))
+            # Заказы за последние сутки — в работу (вечером придут в бот на разбор); более старые не трогаем. Один раз
+            if not run("SELECT 1 FROM admin_meta WHERE k = 'orders_work_v1'"):
+                n = len(run("UPDATE orders SET status = 'work' WHERE status = 'new' AND created_at > now() - interval '1 day' RETURNING id"))
+                run("INSERT INTO admin_meta (k, v) VALUES ('orders_work_v1', :n) ON CONFLICT (k) DO NOTHING", n=str(n))
             self.ready = True
 
     # ------------------------------------------------------------------
@@ -410,8 +414,9 @@ class Admin:
     def save_order(self, sid, name, contact, comment, lines, total, photos):
         self.ensure()
         sid = sid if ID_RE.match(sid or "") else None
-        self.store.run("""INSERT INTO orders (visit, name, contact, comment, lines, total, photos)
-                          VALUES (:s, :n, :c, :cm, CAST(:l AS jsonb), :t, :p)""",
+        # С покупателем сразу начинают работать: заказ — «В работе», пока Влад не отметит «Готово» или «Отказ»
+        self.store.run("""INSERT INTO orders (visit, name, contact, comment, lines, total, photos, status)
+                          VALUES (:s, :n, :c, :cm, CAST(:l AS jsonb), :t, :p, 'work')""",
                        s=sid, n=name, c=contact, cm=comment, l=json.dumps(lines, ensure_ascii=False), t=total[:40], p=photos)
         if sid:
             self.store.run("UPDATE visits SET has_order = TRUE WHERE id = :s", s=sid)
@@ -460,7 +465,7 @@ class Admin:
             return 200, {"ok": True, "admin": me}
         if path == "/ping":  # счётчики в меню: кто сейчас на сайте и сколько новых заказов
             return 200, {"ok": True, "online": self.store.run("SELECT count(*) FROM visits WHERE last_seen > now() - interval '2 minutes'")[0][0],
-                         "new_orders": self.store.run("SELECT count(*) FROM orders WHERE status = 'new'")[0][0]}
+                         "new_orders": self.store.run("SELECT count(*) FROM orders WHERE status = 'work'")[0][0]}
         if path == "/overview":
             return 200, self.overview(int(q.get("days", 7) or 7))
         if path == "/sessions":
@@ -746,7 +751,7 @@ class Admin:
                 keys.append(k)
             d += datetime.timedelta(days=1)
         series = {k: {"d": k, "n": 0, "sum": {}} for k in keys}
-        curs, top, cancelled, unpriced = {}, {}, 0, 0
+        curs, top, cancelled, unpriced, undecided = {}, {}, 0, 0, 0
         item_re = re.compile(r"^(.+?): (\d+) × (.+)$")
         for day, lines, total, status in rows:
             if isinstance(lines, str):
@@ -754,15 +759,21 @@ class Admin:
             if status == "cancel":
                 cancelled += 1
                 continue
+            if status == "new":  # старые заказы до разбора через бот — без решения, в цифры не входят
+                undecided += 1
+                continue
             m = order_money(lines, total)
             if not m:
                 unpriced += 1
                 continue
             cur, amount = m
-            c = curs.setdefault(cur, {"cur": cur, "total": 0, "confirmed": 0, "pending": 0, "orders": 0})
+            c = curs.setdefault(cur, {"cur": cur, "total": 0, "orders": 0, "pending": 0, "pending_orders": 0})
+            if status == "work":
+                c["pending"] += amount
+                c["pending_orders"] += 1
+                continue
             c["total"] += amount
             c["orders"] += 1
-            c["confirmed" if status in ("sent", "done") else "pending"] += amount
             b = series[day[:7] if by_month else day]
             b["n"] += 1
             b["sum"][cur] = b["sum"].get(cur, 0) + amount
@@ -771,11 +782,12 @@ class Admin:
                 if im:
                     t = top.setdefault(im[1], {"k": im[1], "qty": 0})
                     t["qty"] += int(im[2])
-        cur_list = sorted(curs.values(), key=lambda c: (-c["orders"], -c["total"]))
+        cur_list = sorted(curs.values(), key=lambda c: (-c["orders"], -c["total"], -c["pending_orders"]))
         for c in cur_list:
             c["avg"] = round(c["total"] / c["orders"]) if c["orders"] else 0
         return {"ok": True, "from": frm.isoformat(), "to": to.isoformat(), "unit": "month" if by_month else "day",
                 "currencies": cur_list, "orders": sum(c["orders"] for c in cur_list), "cancelled": cancelled, "unpriced": unpriced,
+                "undecided": undecided,
                 "series": list(series.values()), "top": sorted(top.values(), key=lambda t: -t["qty"])[:10]}
 
     def cards(self, days):

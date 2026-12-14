@@ -7,6 +7,7 @@
 # Админы и приглашения хранятся в той же базе (DATABASE_URL), что и карточки из бота.
 # Первое приглашение (владелец) выдаёт бот командой /admin или скрипт tools/admin_invite.py.
 import base64
+import datetime
 import gzip
 import hashlib
 import hmac
@@ -132,6 +133,26 @@ EXTERNAL_ERRORS = (
     ("safari-web-extension://", "Расширение браузера"),
 )
 OWN_SCRIPTS = {"app.js", "track.js", "i18n.js", "data.js", "catalog.js", "rrweb-record.min.js"}
+
+
+# Сумма в заказе — строка в валюте покупателя: «50 BYN», «1 400 ₽», «$20», «≈75 BYN»
+MONEY_CUR = (("BYN", "BYN"), ("₽", "RUB"), ("$", "USD"), ("€", "EUR"))
+
+
+def parse_money(s):
+    s = (s or "").replace("\u00a0", " ").replace("\u202f", " ")
+    cur = next((c for sym, c in MONEY_CUR if sym in s), None)
+    m = re.search(r"\d[\d ]*", s)
+    return (cur, int(m[0].replace(" ", ""))) if cur and m else None
+
+
+def order_money(lines, total):
+    """Сумма за карточки (строка «Сумма:», без доставки); у старых заказов без неё — итог."""
+    for l in lines or []:
+        k, _, v = str(l).lstrip("• ").partition(": ")
+        if k == "Сумма":
+            return parse_money(v)
+    return parse_money(total)
 
 
 def error_origin(msg, at, stack=""):
@@ -471,6 +492,8 @@ class Admin:
             return 200, {"ok": True}
         if path == "/cards":
             return 200, self.cards(int(q.get("days", 30) or 30))
+        if path == "/revenue":
+            return 200, self.revenue(q)
         if path == "/card-order" and method == "GET":
             return 200, {"ok": True, "order": self.store.card_order()}
         if path == "/card-order" and method == "POST":
@@ -695,6 +718,65 @@ class Admin:
                 o["lines"] = json.loads(o["lines"])
         counts = dict(self.store.run("SELECT status, count(*) FROM orders GROUP BY 1"))
         return {"ok": True, "items": out, "counts": counts}
+
+    def revenue(self, q):
+        """Выручка за период: по сумме за карточки (без доставки), отдельно по валютам. Отменённые не считаем."""
+        today = datetime.date.fromisoformat(self.store.run(f"SELECT to_char(now() AT TIME ZONE '{TZ}', 'YYYY-MM-DD')")[0][0])
+        try:
+            frm = datetime.date.fromisoformat(q["from"]) if q.get("from") else None
+            to = datetime.date.fromisoformat(q["to"]) if q.get("to") else None
+        except ValueError:
+            return {"ok": False, "error": "Неверная дата"}
+        if not frm or not to:
+            days = max(1, min(int(q.get("days", 30) or 30), 3660))
+            frm, to = today - datetime.timedelta(days=days - 1), today
+        if frm > to:
+            frm, to = to, frm
+        if (to - frm).days > 3660:
+            frm = to - datetime.timedelta(days=3660)
+        rows = self.store.run(f"""SELECT to_char(created_at AT TIME ZONE '{TZ}', 'YYYY-MM-DD'), lines, total, status FROM orders
+                WHERE created_at >= CAST(CAST(:f AS date) AS timestamp) AT TIME ZONE '{TZ}'
+                  AND created_at < CAST(CAST(:t AS date) + 1 AS timestamp) AT TIME ZONE '{TZ}' ORDER BY created_at""",
+                              f=frm.isoformat(), t=to.isoformat())
+        by_month = (to - frm).days > 62
+        keys, d = [], frm
+        while d <= to:
+            k = d.strftime("%Y-%m") if by_month else d.isoformat()
+            if not keys or keys[-1] != k:
+                keys.append(k)
+            d += datetime.timedelta(days=1)
+        series = {k: {"d": k, "n": 0, "sum": {}} for k in keys}
+        curs, top, cancelled, unpriced = {}, {}, 0, 0
+        item_re = re.compile(r"^(.+?): (\d+) × (.+)$")
+        for day, lines, total, status in rows:
+            if isinstance(lines, str):
+                lines = json.loads(lines)
+            if status == "cancel":
+                cancelled += 1
+                continue
+            m = order_money(lines, total)
+            if not m:
+                unpriced += 1
+                continue
+            cur, amount = m
+            c = curs.setdefault(cur, {"cur": cur, "total": 0, "confirmed": 0, "pending": 0, "orders": 0})
+            c["total"] += amount
+            c["orders"] += 1
+            c["confirmed" if status in ("sent", "done") else "pending"] += amount
+            b = series[day[:7] if by_month else day]
+            b["n"] += 1
+            b["sum"][cur] = b["sum"].get(cur, 0) + amount
+            for l in lines or []:
+                im = item_re.match(str(l).lstrip("• "))
+                if im:
+                    t = top.setdefault(im[1], {"k": im[1], "qty": 0})
+                    t["qty"] += int(im[2])
+        cur_list = sorted(curs.values(), key=lambda c: (-c["orders"], -c["total"]))
+        for c in cur_list:
+            c["avg"] = round(c["total"] / c["orders"]) if c["orders"] else 0
+        return {"ok": True, "from": frm.isoformat(), "to": to.isoformat(), "unit": "month" if by_month else "day",
+                "currencies": cur_list, "orders": sum(c["orders"] for c in cur_list), "cancelled": cancelled, "unpriced": unpriced,
+                "series": list(series.values()), "top": sorted(top.values(), key=lambda t: -t["qty"])[:10]}
 
     def cards(self, days):
         days = max(1, min(days, 365))

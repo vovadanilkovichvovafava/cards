@@ -26,6 +26,7 @@
     cart: '<path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     check: '<path d="M4 12.5l5 5L20 6.5"/>',
+    money: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
     form: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     warn: '<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.2v.1"/>',
@@ -177,7 +178,7 @@
   // ------------------------------------------------------------------
   //  Каркас и маршруты (#/, #/sessions, #/s/<id>, #/orders, #/cards, #/errors, #/team)
   // ------------------------------------------------------------------
-  const NAV = [["#/", "home", "Обзор"], ["#/sessions", "rec", "Сессии"], ["#/orders", "bag", "Заказы"], ["#/cards", "card", "Карточки"], ["#/errors", "warn", "Ошибки"], ["#/team", "team", "Команда"]];
+  const NAV = [["#/", "home", "Обзор"], ["#/sessions", "rec", "Сессии"], ["#/orders", "bag", "Заказы"], ["#/revenue", "money", "Выручка"], ["#/cards", "card", "Карточки"], ["#/errors", "warn", "Ошибки"], ["#/team", "team", "Команда"]];
   function shell(active, html) {
     app.className = "";
     app.innerHTML = `<div class="shell"><aside class="side">
@@ -222,6 +223,7 @@
       if (path.startsWith("/s/")) return await viewSession(decodeURIComponent(path.slice(3)), q);
       if (path === "/sessions") return await viewSessions(q);
       if (path === "/orders") return await viewOrders(q);
+      if (path === "/revenue") return await viewRevenue(q);
       if (path === "/cards") return await viewCards(q);
       if (path === "/order") return await viewOrder(q);
       if (path === "/errors") return await viewErrors(q);
@@ -512,6 +514,63 @@
       try { await api(`/orders/${sel.dataset.oid}`, { status: sel.value }); toast(`Заказ #${sel.dataset.oid}: ${STATUS[sel.value].toLowerCase()}`); ping(); }
       catch (e) { toast(e.message); }
     }));
+  }
+
+  // ------------------------------------------------------------------
+  //  Выручка: сумма заказов за карточки по валютам, за неделю / месяц / год / свой диапазон
+  // ------------------------------------------------------------------
+  const CUR_FMT = { BYN: (n) => `${num(n)} BYN`, RUB: (n) => `${num(n)} ₽`, USD: (n) => `$${num(n)}`, EUR: (n) => `€${num(n)}` };
+  const money = (cur, n) => (CUR_FMT[cur] || ((x) => `${num(x)} ${cur}`))(n);
+  const MONTHS = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+  const dayLabel = (iso) => `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1]}`;
+  function revChart(series, cur, unit) {
+    const W = 640, H = 190, pad = { l: 8, r: 8, t: 14, b: 22 };
+    const vals = series.map((x) => x.sum[cur] || 0), max = Math.max(1, ...vals);
+    const n = series.length, bw = (W - pad.l - pad.r) / n, every = Math.ceil(n / 8);
+    const y = (v) => pad.t + (H - pad.t - pad.b) * (1 - v / max);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Выручка по ${unit === "month" ? "месяцам" : "дням"}">`;
+    s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${H - pad.b}" y2="${H - pad.b}" stroke="rgba(255,255,255,.1)"/>`;
+    series.forEach((d, i) => {
+      const v = vals[i], x = pad.l + i * bw, w = Math.max(2, bw * 0.66), cx = x + (bw - w) / 2;
+      const label = unit === "month" ? `${MONTHS[+d.d.slice(5, 7) - 1]} ${d.d.slice(2, 4)}` : dayLabel(d.d);
+      if (v) s += `<rect x="${cx}" y="${y(v)}" width="${w}" height="${H - pad.b - y(v)}" rx="2" fill="#2fd17a" opacity=".85"><title>${esc(label)}: ${esc(money(cur, v))}, ${d.n} заказ.</title></rect>`;
+      if (i % every === 0) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(label)}</text>`;
+    });
+    return s + "</svg>";
+  }
+  const REV_PERIODS = [[7, "Неделя"], [30, "Месяц"], [365, "Год"], ["own", "Свой"]];
+  async function viewRevenue(q) {
+    const own = q.has("from");
+    const period = own ? "own" : q.get("days") || "30";
+    const head = (sub = "") => `<div class="top"><h1>Выручка</h1>${seg(REV_PERIODS, period, "rp")}${sub}</div>
+      <form class="rev__own" id="revOwn" ${own ? "" : "hidden"}><label>с <input type="date" name="from" required></label><label>по <input type="date" name="to" required></label><button class="btn btn--sm btn--red">Показать</button></form>`;
+    const main = shell("#/revenue", head() + '<div class="empty">Считаем…</div>');
+    const d = await api(own ? `/revenue?from=${encodeURIComponent(q.get("from"))}&to=${encodeURIComponent(q.get("to") || q.get("from"))}` : `/revenue?days=${+period || 30}`);
+    const [c0, ...rest] = d.currencies;
+    const range = `${dayLabel(d.from)} ${d.from.slice(0, 4)} — ${dayLabel(d.to)} ${d.to.slice(0, 4)}`;
+    main.innerHTML = head(`<div class="top__sub">${esc(range)} · считаем сумму за карточки без доставки, отменённые заказы не входят</div>`) + (c0 ? `
+      <div class="kpis">
+        <div class="kpi kpi--green"><div class="kpi__k">Выручка</div><div class="kpi__v">${esc(money(c0.cur, c0.total))}</div><div class="kpi__s">${plural(c0.orders, "заказ", "заказа", "заказов")}</div></div>
+        <div class="kpi"><div class="kpi__k">Отправлено и получено</div><div class="kpi__v">${esc(money(c0.cur, c0.confirmed))}</div><div class="kpi__s">статусы «Отправлен», «Получен»</div></div>
+        <div class="kpi"><div class="kpi__k">Новые и в работе</div><div class="kpi__v">${esc(money(c0.cur, c0.pending))}</div><div class="kpi__s">ещё не отправлены</div></div>
+        <div class="kpi"><div class="kpi__k">Средний чек</div><div class="kpi__v">${esc(money(c0.cur, c0.avg))}</div><div class="kpi__s">на один заказ</div></div>
+        ${rest.map((c) => `<div class="kpi"><div class="kpi__k">Ещё в ${esc({ RUB: "рублях РФ", USD: "долларах", EUR: "евро", BYN: "BYN" }[c.cur] || c.cur)}</div><div class="kpi__v">${esc(money(c.cur, c.total))}</div><div class="kpi__s">${plural(c.orders, "заказ", "заказа", "заказов")}, средний ${esc(money(c.cur, c.avg))}</div></div>`).join("")}
+        ${d.cancelled ? `<div class="kpi"><div class="kpi__k">Отменено</div><div class="kpi__v">${num(d.cancelled)}</div><div class="kpi__s">не входят в выручку</div></div>` : ""}
+      </div>
+      <div class="cols">
+        <div class="panel chart"><h2>Выручка ${d.unit === "month" ? "по месяцам" : "по дням"}${rest.length ? `, ${esc(c0.cur)}` : ""}</h2>${revChart(d.series, c0.cur, d.unit)}</div>
+        <div class="panel"><h2>Что покупали</h2>${rank(d.top.map((t) => ({ k: t.k, n: t.qty })))}<div class="muted" style="margin-top:8px;font-size:12px">в штуках, по заказам из корзины и окна карточки</div></div>
+      </div>
+      ${d.unpriced ? `<div class="muted" style="font-size:12px">Без суммы в тексте заказа: ${num(d.unpriced)} — в выручку не попали.</div>` : ""}`
+      : '<div class="empty">За этот период заказов нет</div>');
+    const f = $("#revOwn", main);
+    f.from.value = q.get("from") || d.from;
+    f.to.value = q.get("to") || d.to;
+    $$("[data-rp]", main).forEach((b) => b.addEventListener("click", () => {
+      if (b.dataset.rp === "own") { f.hidden = false; $$("[data-rp]", main).forEach((x) => x.classList.toggle("is-on", x === b)); f.from.focus(); }
+      else location.hash = `#/revenue?days=${b.dataset.rp}`;
+    }));
+    f.addEventListener("submit", (e) => { e.preventDefault(); location.hash = `#/revenue?from=${f.from.value}&to=${f.to.value}`; });
   }
 
   // ------------------------------------------------------------------

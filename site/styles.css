@@ -2698,3 +2698,5 @@ h1.h2 { margin: 0; }
 /* Предложение включить уведомления на экране «Заказ отправлен» */
 .omodal__push { margin: 4px 0 10px; padding: 14px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; }
 .omodal__push p { margin: 0 0 10px; color: var(--grey); font-size: 14px; line-height: 1.4; }
+.omodal__push .btn + .btn { margin-top: 8px; }
+.omodal__tg { background: #2aabee; border-color: #2aabee; color: #fff; }

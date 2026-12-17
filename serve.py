@@ -546,7 +546,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except Exception as e:
             print("telegram edit error:", e, file=sys.stderr)
         try:
-            return self.reply(200, {"ok": True, "order": oid, "pt": push.order_token(STORE, oid)})
+            return self.reply(200, {"ok": True, "order": oid, "pt": push.order_token(STORE, oid), "tg": push.start_param(STORE, oid)})
         except Exception as e:
             print("push token error:", repr(e), file=sys.stderr)
             return self.reply(200, {"ok": True, "order": oid})

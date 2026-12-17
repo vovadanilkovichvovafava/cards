@@ -27,6 +27,10 @@ def ensure(store):
     store.run("""CREATE TABLE IF NOT EXISTS push_subs (
         id SERIAL PRIMARY KEY, order_id INT NOT NULL, endpoint TEXT NOT NULL UNIQUE, sub TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now())""")
+    # Покупатель нажал «Следить за заказом в Telegram» — его чат с ботом привязан к заказу
+    store.run("""CREATE TABLE IF NOT EXISTS tg_order_links (
+        order_id INT NOT NULL, chat_id BIGINT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (order_id, chat_id))""")
     # Шаблоны уведомлений — Влад правит их в боте («🔔 Шаблоны уведомлений»). key — у двух первых, встроенных
     store.run("""CREATE TABLE IF NOT EXISTS push_templates (
         id SERIAL PRIMARY KEY, key TEXT, label TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL)""")
@@ -124,6 +128,30 @@ def subscribe(store, order_id, token, sub):
 def count(store, order_id):
     ensure(store)
     return store.run("SELECT count(*) FROM push_subs WHERE order_id = :o", o=order_id)[0][0]
+
+
+# --- Telegram: ссылка t.me/<бот>?start=o<номер>_<подпись> с экрана «Заказ отправлен» ---
+def start_param(store, order_id):
+    return f"o{order_id}_{order_token(store, order_id)[:16]}"
+
+
+def link_tg(store, param, chat_id):
+    """Возвращает номер заказа, если ссылка настоящая, и запоминает чат покупателя."""
+    import re
+    m = re.match(r"^o(\d{1,9})_([0-9a-f]{16})$", param or "")
+    if not m or not hmac.compare_digest(order_token(store, int(m[1]))[:16], m[2]):
+        return None
+    store.run("INSERT INTO tg_order_links (order_id, chat_id) VALUES (:o, :c) ON CONFLICT DO NOTHING", o=int(m[1]), c=int(chat_id))
+    return int(m[1])
+
+
+def tg_chats(store, order_id):
+    ensure(store)
+    return [r[0] for r in store.run("SELECT chat_id FROM tg_order_links WHERE order_id = :o", o=order_id)]
+
+
+def unlink_tg(store, order_id, chat_id):
+    store.run("DELETE FROM tg_order_links WHERE order_id = :o AND chat_id = :c", o=order_id, c=int(chat_id))
 
 
 def send(store, order_id, title, body, url, site_url=""):

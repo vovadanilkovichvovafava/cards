@@ -374,14 +374,14 @@ class Bot:
 
     def on_push_button(self, chat, action, oid):
         try:
-            n = push.count(self.store, oid)
+            n, tg = push.count(self.store, oid), push.tg_chats(self.store, oid)
         except Exception as e:
             return self.say(chat, f"Уведомления пока не работают: {e}")
-        if not n:
-            return self.say(chat, f"Покупатель заказа №{oid} не включил уведомления — пиши ему по контакту из заказа.\n"
-                                  "(Во встроенном браузере Instagram и TikTok уведомлений нет совсем.)")
+        if not n and not tg:
+            return self.say(chat, f"Покупатель заказа №{oid} не включил уведомления и не подписался в Telegram — пиши ему по контакту из заказа.")
         if action == "menu":
-            return self.say(chat, f"Что отправить покупателю заказа №{oid}? Уведомление всплывёт у него на экране, нажатие откроет чат с ботом.\n"
+            where = " и ".join(x for x in ("пуш-уведомлением" if n else "", "сообщением в этот бот" if tg else "") if x)
+            return self.say(chat, f"Что отправить покупателю заказа №{oid}? Придёт {where}.\n"
                                   "Шаблоны меняются кнопкой «🔔 Шаблоны уведомлений» внизу чата.",
                             [[{"text": t["label"], "callback_data": f"push:t{t['id']}:{oid}"}] for t in push.templates(self.store)]
                             + [[{"text": "✍️ Свой текст", "callback_data": f"push:txt:{oid}"}]])
@@ -445,12 +445,24 @@ class Bot:
         return self.show_templates(chat)
 
     def push_send(self, chat, oid, title, body):
+        got = []
         try:
-            ok = push.send(self.store, oid, title, body, self.bot_url(), self.site)
+            if push.send(self.store, oid, title, body, self.bot_url(), self.site):
+                got.append("пуш-уведомлением")
         except Exception as e:
-            return self.say(chat, f"Не получилось отправить уведомление: {e}")
-        return self.say(chat, f"🔔 Отправил покупателю заказа №{oid}: «{title}» — {body}" if ok
-                        else "Не дошло: покупатель, похоже, отключил уведомления. Пиши ему по контакту из заказа.")
+            print("push send error:", e, file=sys.stderr)
+        # и в Telegram, если покупатель подписался через бота; заблокировал бота — отвязываем
+        for user in push.tg_chats(self.store, oid):
+            try:
+                self.say(user, f"{title}\n\n{body}\n\nОтветь здесь — сообщение придёт нам.")
+                got.append("в Telegram")
+            except Exception as e:
+                print("tg order message error:", e, file=sys.stderr)
+                if "403" in str(e):
+                    push.unlink_tg(self.store, oid, user)
+        if not got:
+            return self.say(chat, "Не дошло: покупатель отключил уведомления или заблокировал бота. Пиши ему по контакту из заказа.")
+        return self.say(chat, f"🔔 Отправил покупателю заказа №{oid} ({', '.join(dict.fromkeys(got))}): «{title}» — {body}")
 
     def send_orders(self, chat, evening=False):
         ids = [r[0] for r in self.store.run("SELECT id FROM orders WHERE status = 'work' ORDER BY id")]
@@ -514,6 +526,24 @@ class Bot:
             self.flood[chat] = hits + [now]
             return
         self.flood[chat] = hits + [now]
+        # Пришёл по кнопке «Следить за заказом в Telegram» с сайта: /start o<номер>_<подпись>
+        if text.startswith("/start o"):
+            try:
+                oid = push.link_tg(self.store, text.split(maxsplit=1)[1], chat)
+            except Exception as e:
+                print("bot tg link error:", e, file=sys.stderr)
+                oid = None
+            if oid:
+                self.say(chat, f"Готово! Новости о заказе №{oid} придут сюда: когда отправим или если понадобится что-то уточнить.\n"
+                               "Можешь написать нам здесь же — ответим в этом чате.")
+                u = msg.get("from") or {}
+                who = f"@{u['username']}" if u.get("username") else (u.get("first_name") or "покупатель")
+                try:
+                    self.say(self.admin, f"📲 Покупатель заказа №{oid} ({who}) подписался на новости в Telegram — "
+                                         "«🔔 Уведомить покупателя» теперь пришлёт ему сообщение сюда в бот.")
+                except Exception:
+                    pass
+                return
         if text.startswith("/start") or text.startswith("/help"):
             link = f"\n\nКаталог и конструктор карточек: {self.site}" if self.site else ""
             return self.say(chat, "Привет! Это Aniverse Flip 🃏\nНапиши сюда вопрос или что хочешь заказать — "

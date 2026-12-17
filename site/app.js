@@ -1426,7 +1426,7 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "Не удалось отправить заказ");
       track("order_sent", { total: orderTotal(), photos: photos.length });
-      offerPush(data.order, data.pt);
+      offerPush(data.order, data.pt, data.tg);
       $("#omForm").hidden = true;
       $("#omDone").hidden = false;
       $("#omComment").value = "";
@@ -1446,14 +1446,19 @@
   // Во встроенных браузерах Instagram/TikTok и в Safari на iPhone (не с экрана «Домой») их нет — там блок не показываем.
   const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && Notification.permission !== "denied";
   let pushOrder = null;
-  function offerPush(order, pt) {
+  // Telegram — у всех (ссылка открывает бота, «Старт» привязывает чат к заказу); пуш — где браузер умеет
+  function offerPush(order, pt, tg) {
     pushOrder = order && pt ? { order, pt } : null;
-    const box = $("#omPush");
-    box.hidden = !pushOrder || !pushOk();
+    const bot = CONFIG.telegramBot;
+    $("#omTgBtn").hidden = !(tg && bot);
+    if (tg && bot) $("#omTgBtn").href = `https://t.me/${bot}?start=${encodeURIComponent(tg)}`;
+    $("#omPushBtn").hidden = !pushOrder || !pushOk();
     $("#omPushBtn").disabled = false;
     $("#omPushBtn").textContent = "🔔 Включить уведомления";
-    if (!box.hidden) track("push", { act: "offer" });
+    $("#omPush").hidden = $("#omTgBtn").hidden && $("#omPushBtn").hidden;
+    if (!$("#omPush").hidden) track("push", { act: "offer", tg: !$("#omTgBtn").hidden, web: !$("#omPushBtn").hidden });
   }
+  $("#omTgBtn").addEventListener("click", () => track("push", { act: "tg" }));
   $("#omPushBtn").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     if (!pushOrder) return;

@@ -534,7 +534,7 @@ class Bot:
                 print("bot tg link error:", e, file=sys.stderr)
                 oid = None
             if oid:
-                self.say(chat, f"Готово! Новости о заказе №{oid} придут сюда: когда отправим или если понадобится что-то уточнить.\n"
+                self.say(chat, "Готово! Новости о твоём заказе придут сюда: когда отправим или если понадобится что-то уточнить.\n"
                                "Можешь написать нам здесь же — ответим в этом чате.")
                 u = msg.get("from") or {}
                 who = f"@{u['username']}" if u.get("username") else (u.get("first_name") or "покупатель")

@@ -12,6 +12,7 @@
 # Переписка с покупателями идёт через бота: всё, что покупатель пишет боту,
 # бот пересылает Владу; Влад отвечает «ответом» (reply) на пересланное
 # сообщение — и бот отправляет ответ покупателю. Ник Влада покупатели не видят.
+import hashlib
 import json
 import push
 import os
@@ -478,6 +479,18 @@ class Bot:
         self.api("editMessageText", chat_id=chat, message_id=message_id, text=f"{text}\n\n{ORDER_DONE[status]} · {stamp}"[:4090],
                  reply_markup={"inline_keyboard": [[{"text": "↩️ Изменить", "callback_data": f"ord:edit:{oid}"}]]})
 
+    def sync_keys(self):
+        """Кнопки внизу чата поменялись (новая версия бота) — один раз присылаем Владу обновлённую клавиатуру.
+        Иначе Telegram так и показывает старую, пока Влад не напишет боту сам."""
+        if getattr(self, "keys_synced", False):
+            return
+        ver = hashlib.sha1(json.dumps(ADMIN_KEYS, ensure_ascii=False).encode()).hexdigest()[:12]
+        self.store.run("CREATE TABLE IF NOT EXISTS admin_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+        if self.store.run("""INSERT INTO admin_meta (k, v) VALUES ('bot_keys_ver', :v)
+                             ON CONFLICT (k) DO UPDATE SET v = :v WHERE admin_meta.v <> :v RETURNING v""", v=ver):
+            self.say(self.admin, "Обновил кнопки внизу чата: появились «📋 Заказы в работе» и «🔔 Шаблоны уведомлений».", keyboard=True)
+        self.keys_synced = self.keys_shown = True
+
     def maybe_digest(self):
         """Раз в день в 22:00 — разбор заказов. День отмечаем в базе, чтобы перезапуск сервера не прислал его второй раз."""
         if time.time() - self.digest_checked < 30:
@@ -893,6 +906,10 @@ class Bot:
                 if waiting:
                     print("bot: now polling", file=sys.stderr)
                 waiting = False
+                try:
+                    self.sync_keys()
+                except Exception as e:
+                    print("bot: keyboard sync failed:", e, file=sys.stderr)
                 try:
                     self.maybe_digest()
                 except Exception as e:

@@ -26,12 +26,12 @@ import urllib.request
 ROOT = os.path.dirname(os.path.abspath(__file__))
 RARITY = {"common": "Обычная", "special": "Особая", "bonus": "Бонус"}
 # Постоянная клавиатура внизу чата заказов: кнопка = команда, печатать ничего не нужно
-ADMIN_KEYS = [["📋 Заказы в работе"],
+ADMIN_KEYS = [["📋 Заказы в работе", "🔔 Шаблоны уведомлений"],
               ["📚 Коллекции", "➕ Новая коллекция"],
               ["🗂 Карточки из бота", "📝 Описание героя"],
               ["⭐ Отзывы", "🔑 Пригласить в админку"],
               ["❓ Помощь", "✖️ Отмена"]]
-KEY_COMMANDS = {"📋 Заказы в работе": "/orders", "📚 Коллекции": "/collections", "➕ Новая коллекция": "/collection", "🗂 Карточки из бота": "/list",
+KEY_COMMANDS = {"📋 Заказы в работе": "/orders", "🔔 Шаблоны уведомлений": "/pushes", "📚 Коллекции": "/collections", "➕ Новая коллекция": "/collection", "🗂 Карточки из бота": "/list",
                 "📝 Описание героя": "/about", "⭐ Отзывы": "/reviews", "🔑 Пригласить в админку": "/admin",
                 "❓ Помощь": "/help", "✖️ Отмена": "/cancel"}
 MAX_IMAGE = 8 * 1024 * 1024
@@ -371,11 +371,6 @@ class Bot:
                 return self.site or "/"
         return self._bot_url
 
-    PUSH_TEMPLATES = {
-        "nf": ("Не можем вас найти 🙈", "Мы не нашли вас по контакту из заказа №{oid}. Нажмите сюда и напишите нам в Telegram — оформим заказ."),
-        "sent": ("Заказ отправлен 📦", "Заказ №{oid} уже в пути! Трек-номер пришлём в чат. Нажмите, чтобы написать нам."),
-    }
-
     def on_push_button(self, chat, action, oid):
         try:
             n = push.count(self.store, oid)
@@ -385,16 +380,68 @@ class Bot:
             return self.say(chat, f"Покупатель заказа №{oid} не включил уведомления — пиши ему по контакту из заказа.\n"
                                   "(Во встроенном браузере Instagram и TikTok уведомлений нет совсем.)")
         if action == "menu":
-            return self.say(chat, f"Что отправить покупателю заказа №{oid}? Уведомление всплывёт у него на экране, нажатие откроет чат с ботом.",
-                            [[{"text": "🙈 Не можем найти — напишите нам", "callback_data": f"push:nf:{oid}"}],
-                             [{"text": "📦 Заказ отправлен", "callback_data": f"push:sent:{oid}"}],
-                             [{"text": "✍️ Свой текст", "callback_data": f"push:txt:{oid}"}]])
+            return self.say(chat, f"Что отправить покупателю заказа №{oid}? Уведомление всплывёт у него на экране, нажатие откроет чат с ботом.\n"
+                                  "Шаблоны меняются кнопкой «🔔 Шаблоны уведомлений» внизу чата.",
+                            [[{"text": t["label"], "callback_data": f"push:t{t['id']}:{oid}"}] for t in push.templates(self.store)]
+                            + [[{"text": "✍️ Свой текст", "callback_data": f"push:txt:{oid}"}]])
         if action == "txt":
             self.state[chat] = {"step": "push_text", "oid": oid}
             return self.say(chat, f"Напиши текст уведомления для заказа №{oid} (до 200 знаков). /cancel — отменить.")
-        if action in self.PUSH_TEMPLATES:
-            title, body = self.PUSH_TEMPLATES[action]
-            return self.push_send(chat, oid, title, body.format(oid=oid))
+        # шаблон по номеру (t5) или старые кнопки «nf» / «sent» в уже присланных сообщениях
+        t = push.template(self.store, tid=int(action[1:])) if action[:1] == "t" and action[1:].isdigit() else push.template(self.store, key=action)
+        if not t:
+            return self.say(chat, "Этого шаблона уже нет — открой «🔔 Уведомить покупателя» ещё раз.")
+        return self.push_send(chat, oid, push.fill(t["title"], oid), push.fill(t["body"], oid))
+
+    # --- шаблоны уведомлений: список, новый, изменить, удалить ---
+    def show_templates(self, chat):
+        ts = push.templates(self.store)
+        text = "\n\n".join(f"{i}. {t['label']}\n   Заголовок: {t['title']}\n   Текст: {t['body']}" for i, t in enumerate(ts, 1))
+        rows = [[{"text": f"✏️ {t['label']}"[:60], "callback_data": f"pt:edit:{t['id']}"}, {"text": "🗑", "callback_data": f"pt:del:{t['id']}"}] for t in ts]
+        return self.say(chat, (f"🔔 Шаблоны уведомлений ({len(ts)}):\n\n{text}" if ts else "🔔 Шаблонов уведомлений пока нет.")
+                        + "\n\n{номер} в заголовке или тексте — подставится номер заказа.",
+                        rows + [[{"text": "➕ Новый шаблон", "callback_data": "pt:new"}]])
+
+    def on_template_button(self, chat, action, tid):
+        if action == "new":
+            self.state[chat] = {"step": "pt_label", "tid": None, "cur": None}
+            return self.say(chat, "Новый шаблон. Шаг 1 из 3: название кнопки (до 40 знаков), например: 🎁 Скидка на следующий заказ\n/cancel — отменить.")
+        t = push.template(self.store, tid=tid)
+        if not t:
+            return self.say(chat, "Этого шаблона уже нет.")
+        if action == "edit":
+            self.state[chat] = {"step": "pt_label", "tid": tid, "cur": t}
+            return self.say(chat, f"Меняем «{t['label']}». Шаг 1 из 3: название кнопки.\nСейчас: {t['label']}\n"
+                                  "Пришли новое или «-», чтобы оставить как есть. /cancel — отменить.")
+        if action == "del":
+            return self.say(chat, f"Удалить шаблон «{t['label']}»?",
+                            [[{"text": "Да, удалить", "callback_data": f"pt:del!:{tid}"}, {"text": "Нет", "callback_data": "no:"}]])
+        if action == "del!":
+            push.delete_template(self.store, tid)
+            self.say(chat, f"Удалил шаблон «{t['label']}».")
+            return self.show_templates(chat)
+
+    def on_template_text(self, chat, st, text):
+        cur = st["cur"] or {}
+        keep = text.strip() == "-" and cur
+        field = {"pt_label": "label", "pt_title": "title", "pt_body": "body"}[st["step"]]
+        value = cur.get(field, "") if keep else text.strip()
+        if len(value) > push.LIMITS[field]:
+            return self.say(chat, f"Слишком длинно: {len(value)} знаков, можно до {push.LIMITS[field]}. Пришли покороче.")
+        st[field] = value
+        if field == "label":
+            st["step"] = "pt_title"
+            return self.say(chat, "Шаг 2 из 3: заголовок уведомления — крупная строка (до 60 знаков), например: Скидка 10% для тебя 🎁"
+                            + (f"\nСейчас: {cur['title']}\n«-» — оставить." if cur else ""))
+        if field == "title":
+            st["step"] = "pt_body"
+            return self.say(chat, "Шаг 3 из 3: текст уведомления (до 200 знаков). {номер} — подставится номер заказа."
+                            + (f"\nСейчас: {cur['body']}\n«-» — оставить." if cur else ""))
+        self.state.pop(chat, None)
+        push.save_template(self.store, st["tid"], st["label"], st["title"], st["body"])
+        self.say(chat, f"{'Сохранил изменения' if st['tid'] else 'Добавил шаблон'}: «{st['label']}». "
+                       "Он уже есть под кнопкой «🔔 Уведомить покупателя».")
+        return self.show_templates(chat)
 
     def push_send(self, chat, oid, title, body):
         try:
@@ -486,6 +533,7 @@ class Bot:
                                   "/list — карточки и коллекции из бота (там же удаление)\n"
                                   "/collections — все коллекции: сменить рубашку, удалить или скрыть с сайта\n"
                                   "/about — описание персонажа для окна карточки на сайте\n"
+                                  "/pushes — шаблоны пуш-уведомлений покупателям: добавить, изменить, удалить\n"
                                   "/orders — заказы «В работе»: по каждому Готово / В работе / Отказ (сам приходит каждый день в 22:00)\n"
                                   "/reviews — последние отзывы с сайта (ответить, скрыть)\n"
                                   "/widget — тест: интерактивная карточка заказа (новое в Telegram)\n"
@@ -497,6 +545,8 @@ class Bot:
         if text.lower().lstrip("/") in ("collection", "коллекция", "новая коллекция"):
             self.state[chat] = {"step": "col_name"}
             return self.say(chat, "Новая коллекция. Как она называется? Например: Наруто")
+        if st and st.get("step") in ("pt_label", "pt_title", "pt_body") and text and not text.startswith("/"):
+            return self.on_template_text(chat, st, text)
         if st and st.get("step") == "push_text" and text and not text.startswith("/"):
             self.state.pop(chat, None)
             return self.push_send(chat, st["oid"], "Aniverse Flip", text[:200])
@@ -521,6 +571,8 @@ class Bot:
             return self.ask_about(chat)
         if text == "/admin":
             return self.admin_invite(chat)
+        if text == "/pushes":
+            return self.show_templates(chat)
         if text == "/orders":
             return self.send_orders(chat)
         if text == "/reviews":
@@ -615,6 +667,9 @@ class Bot:
             self.state[chat] = {"step": "about", "id": int(value), "name": name}
             return self.say(chat, f"Напиши описание для «{name}» — 2–4 предложения о персонаже. "
                                   "Пришли «-», чтобы убрать своё описание, или /skip.")
+        if kind == "pt":
+            action, _, tid = value.partition(":")
+            return self.on_template_button(chat, action, int(tid) if tid.isdigit() else None)
         if kind == "push":
             action, _, oid = value.partition(":")
             if oid.isdigit():

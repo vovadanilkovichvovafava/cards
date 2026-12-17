@@ -27,7 +27,51 @@ def ensure(store):
     store.run("""CREATE TABLE IF NOT EXISTS push_subs (
         id SERIAL PRIMARY KEY, order_id INT NOT NULL, endpoint TEXT NOT NULL UNIQUE, sub TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now())""")
+    # Шаблоны уведомлений — Влад правит их в боте («🔔 Шаблоны уведомлений»). key — у двух первых, встроенных
+    store.run("""CREATE TABLE IF NOT EXISTS push_templates (
+        id SERIAL PRIMARY KEY, key TEXT, label TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL)""")
+    if not store.run("SELECT 1 FROM admin_meta WHERE k = 'push_tpl_v1'"):
+        for key, label, title, body in DEFAULTS:
+            store.run("INSERT INTO push_templates (key, label, title, body) VALUES (:k, :l, :t, :b)", k=key, l=label, t=title, b=body)
+        store.run("INSERT INTO admin_meta (k, v) VALUES ('push_tpl_v1', '1') ON CONFLICT (k) DO NOTHING")
     _ready = True
+
+
+DEFAULTS = [
+    ("nf", "🙈 Не можем найти — напишите нам", "Не можем вас найти 🙈",
+     "Мы не нашли вас по контакту из заказа №{номер}. Нажмите сюда и напишите нам в Telegram — оформим заказ."),
+    ("sent", "📦 Заказ отправлен", "Заказ отправлен 📦", "Заказ №{номер} уже в пути! Трек-номер пришлём в чат. Нажмите, чтобы написать нам."),
+]
+LIMITS = {"label": 40, "title": 60, "body": 200}
+
+
+def fill(text, order_id):
+    """{номер} в тексте шаблона — номер заказа."""
+    return text.replace("{номер}", str(order_id)).replace("{oid}", str(order_id))
+
+
+def templates(store):
+    ensure(store)
+    return [dict(zip(("id", "key", "label", "title", "body"), r))
+            for r in store.run("SELECT id, key, label, title, body FROM push_templates ORDER BY id")]
+
+
+def template(store, tid=None, key=None):
+    return next((t for t in templates(store) if (tid is not None and t["id"] == tid) or (key and t["key"] == key)), None)
+
+
+def save_template(store, tid, label, title, body):
+    ensure(store)
+    label, title, body = label[:LIMITS["label"]], title[:LIMITS["title"]], body[:LIMITS["body"]]
+    if tid:
+        store.run("UPDATE push_templates SET label = :l, title = :t, body = :b WHERE id = :i", l=label, t=title, b=body, i=tid)
+        return tid
+    return store.run("INSERT INTO push_templates (label, title, body) VALUES (:l, :t, :b) RETURNING id", l=label, t=title, b=body)[0][0]
+
+
+def delete_template(store, tid):
+    ensure(store)
+    store.run("DELETE FROM push_templates WHERE id = :i", i=tid)
 
 
 def _meta(store, key, make):

@@ -30,7 +30,7 @@ MAX_RAW = 10 * 1024 * 1024        # он же после распаковки
 MAX_SESSION = 40 * 1024 * 1024    # всего на одну сессию (сжатые данные)
 KEEP_REPLAY_DAYS, KEEP_EVENTS_DAYS = 30, 180
 EVENT_TYPES = {"pageview", "card_open", "cart_add", "fav", "order_open", "order_sent", "order_fail",
-               "builder", "search", "region", "promo", "collection", "js_error", "tg_click", "leave", "delivery", "review_sent", "lang"}
+               "builder", "search", "region", "promo", "collection", "js_error", "tg_click", "leave", "delivery", "push", "review_sent", "lang"}
 TZ = "Europe/Moscow"  # сутки и часы в отчётах — по Москве/Минску
 LOCAL_DAY = f"date_trunc('day', now() AT TIME ZONE '{TZ}')"
 BOT_UA = re.compile(r"bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|vkshare|whatsapp"
@@ -415,11 +415,12 @@ class Admin:
         self.ensure()
         sid = sid if ID_RE.match(sid or "") else None
         # С покупателем сразу начинают работать: заказ — «В работе», пока Влад не отметит «Готово» или «Отказ»
-        self.store.run("""INSERT INTO orders (visit, name, contact, comment, lines, total, photos, status)
-                          VALUES (:s, :n, :c, :cm, CAST(:l AS jsonb), :t, :p, 'work')""",
-                       s=sid, n=name, c=contact, cm=comment, l=json.dumps(lines, ensure_ascii=False), t=total[:40], p=photos)
+        oid = self.store.run("""INSERT INTO orders (visit, name, contact, comment, lines, total, photos, status)
+                          VALUES (:s, :n, :c, :cm, CAST(:l AS jsonb), :t, :p, 'work') RETURNING id""",
+                       s=sid, n=name, c=contact, cm=comment, l=json.dumps(lines, ensure_ascii=False), t=total[:40], p=photos)[0][0]
         if sid:
             self.store.run("UPDATE visits SET has_order = TRUE WHERE id = :s", s=sid)
+        return oid
 
     # ------------------------------------------------------------------
     #  API админки

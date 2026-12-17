@@ -1,2 +1,3 @@
 pg8000==1.31.2
 Pillow>=11
+pywebpush==2.0.3

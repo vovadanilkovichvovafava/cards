@@ -1426,6 +1426,7 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "Не удалось отправить заказ");
       track("order_sent", { total: orderTotal(), photos: photos.length });
+      offerPush(data.order, data.pt);
       $("#omForm").hidden = true;
       $("#omDone").hidden = false;
       $("#omComment").value = "";
@@ -1438,6 +1439,41 @@
       $("#omErr").hidden = false;
       btn.disabled = false;
       btn.textContent = "Отправить заказ";
+    }
+  });
+
+  // ---- Пуш-уведомления о заказе: предлагаем на экране «Заказ отправлен».
+  // Во встроенных браузерах Instagram/TikTok и в Safari на iPhone (не с экрана «Домой») их нет — там блок не показываем.
+  const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && Notification.permission !== "denied";
+  let pushOrder = null;
+  function offerPush(order, pt) {
+    pushOrder = order && pt ? { order, pt } : null;
+    const box = $("#omPush");
+    box.hidden = !pushOrder || !pushOk();
+    $("#omPushBtn").disabled = false;
+    $("#omPushBtn").textContent = "🔔 Включить уведомления";
+    if (!box.hidden) track("push", { act: "offer" });
+  }
+  $("#omPushBtn").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    if (!pushOrder) return;
+    btn.disabled = true;
+    try {
+      if ((await Notification.requestPermission()) !== "granted") throw new Error("denied");
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      const { key } = await (await fetch("/api/push/key")).json();
+      const raw = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+      const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw }));
+      const r = await fetch("/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...pushOrder, sub: sub.toJSON() }) });
+      if (!r.ok) throw new Error("server");
+      btn.textContent = "Уведомления включены ✓";
+      track("push", { act: "on" });
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = err.message === "denied" ? "Уведомления запрещены в браузере" : "Не получилось — попробуй ещё раз";
+      track("push", { act: err.message === "denied" ? "denied" : "fail" });
     }
   });
 

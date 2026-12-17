@@ -27,6 +27,7 @@ import uuid
 
 from admin import Admin
 from catalog_bot import Bot, Store, image_type
+import push
 from email.parser import BytesParser
 from email.policy import HTTP as HTTP_POLICY
 from reviews import MAX_PHOTO, MAX_PHOTOS, MAX_VIDEO, PER_IP_DAY, VIDEO_TYPES, Reviews, card_buttons, card_text
@@ -284,6 +285,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                     "img": "ok" if Image else (IMAGE_ERR or "no pillow")})
         if path_only.startswith("/api/admin/"):
             return self.admin_api("GET", path_only, self.path.partition("?")[2])
+        if path_only == "/api/push/key":
+            try:
+                return self.reply(200, {"ok": True, "key": push.public_key(STORE)} if STORE else {"ok": False})
+            except Exception as e:
+                print("push key error:", repr(e), file=sys.stderr)
+                return self.reply(500, {"ok": False})
         if path_only == "/api/reviews":
             if not REVIEWS:
                 return self.reply(200, {"ok": True, "items": [], "total": 0, "avg": None})
@@ -439,6 +446,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.admin_api("POST", path_only, query, body or b"{}")
         if path_only == "/api/reviews":
             return self.post_review()
+        if path_only == "/api/push/subscribe":  # покупатель включил уведомления о своём заказе
+            body = self.read_body(8 * 1024)
+            try:
+                d = json.loads(body or b"{}")
+                err = push.subscribe(STORE, int(d.get("order")), d.get("pt"), d.get("sub")) if STORE else "База не подключена"
+            except Exception as e:
+                print("push subscribe error:", repr(e), file=sys.stderr)
+                err = "Не получилось включить уведомления"
+            return self.reply(400 if err else 200, {"ok": not err, "error": err} if err else {"ok": True})
         if self.path != "/api/order":
             return self.reply(404, {"ok": False, "error": "not found"})
 
@@ -499,7 +515,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             + ([f"📷 Фото: {len(photos)}"] if photos else [])
         )
         try:
-            tg_call(token, "sendMessage", {"chat_id": chat, "text": text})
+            sent = tg_call(token, "sendMessage", {"chat_id": chat, "text": text})
         except Exception as e:  # сеть или ошибка Telegram — сайт покажет запасной вариант
             print("telegram error:", e, file=sys.stderr)
             return self.reply(502, {"ok": False, "error": "Не удалось отправить заказ"})
@@ -514,12 +530,26 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     tg_call(token, "sendMessage", {"chat_id": chat, "text": f"⚠️ Фото {i + 1} к заказу от {contact} не дошло — попроси его в чате."})
                 except Exception:
                     pass
+        oid = None
         if ADMIN:  # копия заказа — в админку, со ссылкой на запись сессии
             try:
-                ADMIN.save_order(clean(data.get("sid"), 40), name, contact, comment, order, clean(data.get("total"), 40), len(photos))
+                oid = ADMIN.save_order(clean(data.get("sid"), 40), name, contact, comment, order, clean(data.get("total"), 40), len(photos))
             except Exception as e:
                 print("admin order error:", repr(e), file=sys.stderr)
-        return self.reply(200, {"ok": True})
+        if not oid:
+            return self.reply(200, {"ok": True})
+        # Под уведомлением о заказе — кнопка «Уведомить покупателя» (если он включит уведомления на сайте)
+        try:
+            tg_call(token, "editMessageText", {"chat_id": chat, "message_id": sent["result"]["message_id"],
+                                               "text": text.replace("🃏 Новый заказ с сайта", f"🃏 Новый заказ с сайта · №{oid}", 1),
+                                               "reply_markup": {"inline_keyboard": [[{"text": "🔔 Уведомить покупателя", "callback_data": f"push:menu:{oid}"}]]}})
+        except Exception as e:
+            print("telegram edit error:", e, file=sys.stderr)
+        try:
+            return self.reply(200, {"ok": True, "order": oid, "pt": push.order_token(STORE, oid)})
+        except Exception as e:
+            print("push token error:", repr(e), file=sys.stderr)
+            return self.reply(200, {"ok": True, "order": oid})
 
     def send_review_media(self, mid):
         """Фото/видео опубликованного отзыва. Видео — кусками (Range): без этого Safari его не играет."""

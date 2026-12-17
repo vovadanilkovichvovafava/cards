@@ -13,6 +13,7 @@
 # бот пересылает Владу; Влад отвечает «ответом» (reply) на пересланное
 # сообщение — и бот отправляет ответ покупателю. Ник Влада покупатели не видят.
 import json
+import push
 import os
 import re
 import ssl
@@ -358,7 +359,50 @@ class Bot:
     @staticmethod
     def order_buttons(oid):
         return [[{"text": "✅ Готово", "callback_data": f"ord:done:{oid}"}, {"text": "⏳ В работе", "callback_data": f"ord:work:{oid}"},
-                 {"text": "❌ Отказ", "callback_data": f"ord:cancel:{oid}"}]]
+                 {"text": "❌ Отказ", "callback_data": f"ord:cancel:{oid}"}],
+                [{"text": "🔔 Уведомить покупателя", "callback_data": f"push:menu:{oid}"}]]
+
+    # --- пуш-уведомления покупателю (если он включил их после заказа) ---
+    def bot_url(self):
+        if not getattr(self, "_bot_url", None):
+            try:
+                self._bot_url = "https://t.me/" + self.api("getMe")["username"]
+            except Exception:
+                return self.site or "/"
+        return self._bot_url
+
+    PUSH_TEMPLATES = {
+        "nf": ("Не можем вас найти 🙈", "Мы не нашли вас по контакту из заказа №{oid}. Нажмите сюда и напишите нам в Telegram — оформим заказ."),
+        "sent": ("Заказ отправлен 📦", "Заказ №{oid} уже в пути! Трек-номер пришлём в чат. Нажмите, чтобы написать нам."),
+    }
+
+    def on_push_button(self, chat, action, oid):
+        try:
+            n = push.count(self.store, oid)
+        except Exception as e:
+            return self.say(chat, f"Уведомления пока не работают: {e}")
+        if not n:
+            return self.say(chat, f"Покупатель заказа №{oid} не включил уведомления — пиши ему по контакту из заказа.\n"
+                                  "(Во встроенном браузере Instagram и TikTok уведомлений нет совсем.)")
+        if action == "menu":
+            return self.say(chat, f"Что отправить покупателю заказа №{oid}? Уведомление всплывёт у него на экране, нажатие откроет чат с ботом.",
+                            [[{"text": "🙈 Не можем найти — напишите нам", "callback_data": f"push:nf:{oid}"}],
+                             [{"text": "📦 Заказ отправлен", "callback_data": f"push:sent:{oid}"}],
+                             [{"text": "✍️ Свой текст", "callback_data": f"push:txt:{oid}"}]])
+        if action == "txt":
+            self.state[chat] = {"step": "push_text", "oid": oid}
+            return self.say(chat, f"Напиши текст уведомления для заказа №{oid} (до 200 знаков). /cancel — отменить.")
+        if action in self.PUSH_TEMPLATES:
+            title, body = self.PUSH_TEMPLATES[action]
+            return self.push_send(chat, oid, title, body.format(oid=oid))
+
+    def push_send(self, chat, oid, title, body):
+        try:
+            ok = push.send(self.store, oid, title, body, self.bot_url(), self.site)
+        except Exception as e:
+            return self.say(chat, f"Не получилось отправить уведомление: {e}")
+        return self.say(chat, f"🔔 Отправил покупателю заказа №{oid}: «{title}» — {body}" if ok
+                        else "Не дошло: покупатель, похоже, отключил уведомления. Пиши ему по контакту из заказа.")
 
     def send_orders(self, chat, evening=False):
         ids = [r[0] for r in self.store.run("SELECT id FROM orders WHERE status = 'work' ORDER BY id")]
@@ -453,6 +497,9 @@ class Bot:
         if text.lower().lstrip("/") in ("collection", "коллекция", "новая коллекция"):
             self.state[chat] = {"step": "col_name"}
             return self.say(chat, "Новая коллекция. Как она называется? Например: Наруто")
+        if st and st.get("step") == "push_text" and text and not text.startswith("/"):
+            self.state.pop(chat, None)
+            return self.push_send(chat, st["oid"], "Aniverse Flip", text[:200])
         if st and st.get("step") == "col_name" and text and not text.startswith("/"):
             st.update(step="col_back", name=text[:40])
             return self.say(chat, f"Коллекция «{st['name']}». Теперь пришли рубашку карточек — она станет обложкой коллекции на сайте.")
@@ -568,6 +615,11 @@ class Bot:
             self.state[chat] = {"step": "about", "id": int(value), "name": name}
             return self.say(chat, f"Напиши описание для «{name}» — 2–4 предложения о персонаже. "
                                   "Пришли «-», чтобы убрать своё описание, или /skip.")
+        if kind == "push":
+            action, _, oid = value.partition(":")
+            if oid.isdigit():
+                return self.on_push_button(chat, action, int(oid))
+            return
         if kind == "ord":
             status, _, oid = value.partition(":")
             if oid.isdigit():

@@ -69,7 +69,7 @@ def sitemap(extra_unis, hidden):
 
 def robots():
     return (f"User-agent: *\nDisallow: /admin\nDisallow: /api/\n"
-            f"Clean-param: card&lang&u&other&preset&promo\n\nSitemap: {CANON}/sitemap.xml\n")
+            f"Clean-param: card&lang&u&other&preset&promo\n\nSitemap: {CANON}/sitemap.xml\n# Описание сайта для нейросетей: {CANON}/llms.txt\n")
 
 
 def _cards(uid, extra_cards):
@@ -161,3 +161,54 @@ def collection(html_text, uid, extra_unis, extra_cards):
              + (f'      <ul class="seo-about__list">\n        ' + "\n        ".join(lines) + "\n      </ul>\n" if lines else "")
              + "    </div>\n  </section>\n\n</main>")
     return html_text.replace("</main>", about, 1)
+
+
+def llms(extra_unis, hidden, extra_cards):
+    """/llms.txt — описание сайта для нейросетей (ChatGPT, Gemini, Perplexity): что это, цены, как заказать."""
+    d = _load()
+    rub, rate = d["rub"], d["rate"]
+    byn = round(rub * rate)
+    cols = []
+    for uid, name in collections(extra_unis, hidden):
+        heroes = list(dict.fromkeys(c["name"] for c in _cards(uid, extra_cards)))
+        cols.append(f"- [{name}]({CANON}/catalog/{uid}): " + (", ".join(heroes) if heroes else "карточки под заказ"))
+    return f"""# {BRAND}
+
+> {BRAND} — мастерская лентикулярных (стерео) карточек по аниме из Беларуси. При наклоне картинка на карточке
+> меняется и «оживает». Готовые коллекции по популярным аниме и индивидуальные карточки по фото — с собой,
+> друзьями, парой или любым персонажем. Доставка по Беларуси, России, странам СНГ и за границу.
+
+## Что можно заказать
+- Готовые стерео-карточки из коллекций: {rub} ₽ / {byn} BYN / $10 / €10 за карточку. У многих героев есть обычная и особая версия.
+- Индивидуальная карточка по фото или с любым персонажем на выбор: 1800 ₽ / {round(1800 * rate)} BYN / $50 / €50.
+- Подарок анимешнику, другу или второй половинке: карточку можно собрать в конструкторе и добавить свою фразу.
+- Акции: 2 индивидуальные карточки — третья из каталога в подарок; 4 карточки — пятая (мистери-карточка) в подарок; при покупке коллекции целиком каждая пятая карточка бесплатно.
+
+## Коллекции
+{chr(10).join(cols)}
+
+## Как заказать
+1. Выбрать карточку в [каталоге]({CANON}/catalog) или собрать свою в [конструкторе]({CANON}/builder).
+2. Оформить заказ на сайте (оставить Telegram, Instagram или TikTok) или написать в Telegram-бота [@aniverse_agent](https://t.me/aniverse_agent).
+3. Мы согласуем детали и оплату, изготовим карточку за 3–7 дней и отправим.
+
+## Доставка
+- Европочта по Беларуси — 7 BYN.
+- Белпочта за границу — около 25 BYN / 700 ₽ / $8 / €7.
+- СДЭК по России и странам СНГ — по тарифу СДЭК.
+
+## Страницы
+- [Главная]({CANON}/)
+- [Каталог коллекций]({CANON}/catalog)
+- [Собрать свою карточку]({CANON}/builder)
+- [Как это работает]({CANON}/how)
+- [Отзывы покупателей]({CANON}/reviews)
+- [О нас]({CANON}/about)
+- [Контакты]({CANON}/contacts)
+
+## Контакты
+- Telegram-бот для заказов и вопросов: https://t.me/aniverse_agent
+- Telegram-канал: https://t.me/Aniverse_3Dcards
+- Instagram: https://www.instagram.com/aniverse_3dcards
+- TikTok: https://www.tiktok.com/@aniverse_3dcards
+"""

@@ -333,6 +333,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # Для поисковиков: карта сайта и правила обхода
         if path_only == "/sitemap.xml":
             return self.send_text(seo.sitemap(extra_collections(), set(hidden_collections())).encode(), "application/xml; charset=utf-8")
+        if path_only == "/llms.txt":
+            return self.send_text(seo.llms(extra_collections(), set(hidden_collections()), extra_cards()).encode(), "text/plain; charset=utf-8")
         if path_only == "/robots.txt":
             return self.send_text(seo.robots().encode(), "text/plain; charset=utf-8")
         if COLLECTION.match(path_only.lower()):

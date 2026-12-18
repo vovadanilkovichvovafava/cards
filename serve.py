@@ -28,6 +28,7 @@ import uuid
 from admin import Admin
 from catalog_bot import Bot, Store, image_type
 import push
+import seo
 from email.parser import BytesParser
 from email.policy import HTTP as HTTP_POLICY
 from reviews import MAX_PHOTO, MAX_PHOTOS, MAX_VIDEO, PER_IP_DAY, VIDEO_TYPES, Reviews, card_buttons, card_text
@@ -329,13 +330,38 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Location", "/how")
             self.end_headers()
             return
-        page = PAGES.get(path_only.rstrip("/") or "/") or ("collection.html" if COLLECTION.match(path_only.lower()) else None)
+        # Для поисковиков: карта сайта и правила обхода
+        if path_only == "/sitemap.xml":
+            return self.send_text(seo.sitemap(extra_collections(), set(hidden_collections())).encode(), "application/xml; charset=utf-8")
+        if path_only == "/robots.txt":
+            return self.send_text(seo.robots().encode(), "text/plain; charset=utf-8")
+        if COLLECTION.match(path_only.lower()):
+            uid = path_only.lower().strip("/").split("/")[1]
+            html = render_page("collection.html")
+            try:
+                out = seo.collection(html, uid, extra_collections(), extra_cards())
+            except Exception as e:  # SEO не должно ломать страницу
+                print("seo error:", repr(e), file=sys.stderr)
+                out = html
+            if out is None:
+                if not re.match(r"^c\d+$", uid):  # такой коллекции нет (коллекции из бота при сбое базы — не трогаем)
+                    return self.send_404()
+                out = html
+            return self.send_text(out.encode(), "text/html; charset=utf-8")
+        page = PAGES.get(path_only.rstrip("/") or "/")
         if page is None and path_only.endswith(".html"):
             name = path_only.lstrip("/")
             if "/" not in name and os.path.isfile(os.path.join(SITE, name)) and name not in ("404.html", "admin.html"):
                 page = name
         if page:
-            return self.send_text(render_page(page).encode(), "text/html; charset=utf-8")
+            html = render_page(page)
+            canon = next((p for p, f in PAGES.items() if f == page), None)
+            if canon:
+                try:
+                    html = seo.page(html, canon)
+                except Exception as e:
+                    print("seo error:", repr(e), file=sys.stderr)
+            return self.send_text(html.encode(), "text/html; charset=utf-8")
         mr = REVIEW_MEDIA.match(path_only)
         if mr:
             return self.send_review_media(int(mr[1]))

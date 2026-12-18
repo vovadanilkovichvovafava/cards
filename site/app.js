@@ -1535,7 +1535,7 @@
       : "Карточки под заказ";
     $("#colEmpty").hidden = items.length > 0;
     $("#colCustom").href = `builder?u=${id}&other=`;
-    document.title = `${u.name} — ${CONFIG.brand}`;
+    if (!document.querySelector('link[rel="canonical"]')) document.title = `${u.name} — ${CONFIG.brand}`;  // заголовок для поисковиков ставит сервер
 
     gallery.innerHTML = "";
     galleryFlips = items.map((w) => {

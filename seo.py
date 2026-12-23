@@ -48,6 +48,10 @@ def _load():
                           "about": about[1] if about else "", "rarity": rarity, "img": img})
     price = re.search(r"prices: \{\s*common: (\d+)", src)
     rate = re.search(r"bynPerRub: ([\d.]+)", src)
+    # Доставка в рублях (как цена товара): {"evro": 200, "belpost": 700}; СДЭК — по тарифу, цены нет
+    ship = {k: int(v) for k, v in re.findall(r'\{ id: "(\w+)"[^\n]*?price: \{[^}]*?RUB: (\d+)', src)}
+    days = re.search(r'production: "(\d+)\D+(\d+)', src)
+    _cache.update(ship=ship, days=(int(days[1]), int(days[2])) if days else (3, 7))
     _cache.update(mtime=mtime, unis=unis, chars=chars, rub=int(price[1]) if price else 700,
                   rate=float(rate[1]) if rate else 0.035)
     return _cache
@@ -80,6 +84,23 @@ def _cards(uid, extra_cards):
             out.append({"key": f"db{c['id']}:{c['rarity']}", "universe": uid, "name": c["name"], "full": c["name"],
                         "about": c.get("about") or "", "rarity": c["rarity"], "img": f"assets/cards/db/{c['id']}-a.jpg"})
     return out
+
+
+# Куда считаем доставку для Google. Россия и СНГ — СДЭК «по тарифу»: точной цены нет, поэтому не указываем
+SHIP_TO = {"evro": ["BY"], "belpost": ["PL", "LT", "LV", "DE", "US"]}
+
+
+def _shipping():
+    """Доставка для разметки товаров (OfferShippingDetails). Срок — только изготовление, срок в пути не обещаем."""
+    d = _load()
+    lo, hi = d["days"]
+    return [{
+        "@type": "OfferShippingDetails",
+        "shippingRate": {"@type": "MonetaryAmount", "value": d["ship"][way], "currency": "RUB"},
+        "shippingDestination": [{"@type": "DefinedRegion", "addressCountry": c} for c in countries],
+        "deliveryTime": {"@type": "ShippingDeliveryTime",
+                         "handlingTime": {"@type": "QuantitativeValue", "minValue": lo, "maxValue": hi, "unitCode": "DAY"}},
+    } for way, countries in SHIP_TO.items() if way in d["ship"]]
 
 
 def _head(title, desc, path, image, extra=""):
@@ -125,6 +146,7 @@ def collection(html_text, uid, extra_unis, extra_cards):
     image = uni.get("banner") or (cards[0]["img"] if cards else "assets/brand/banner-berserk.jpg")
     path = f"/catalog/{uid}"
 
+    shipping = _shipping()
     products = [{
         "@type": "Product",
         "name": f"Стерео-карточка {c['full']} («{name}»), {RARITY.get(c['rarity'], c['rarity'])} версия",
@@ -132,6 +154,7 @@ def collection(html_text, uid, extra_unis, extra_cards):
         "description": c["about"] or f"Лентикулярная стерео-карточка с героем «{name}»: при наклоне картинка меняется.",
         "brand": {"@type": "Brand", "name": BRAND},
         "offers": {"@type": "Offer", "price": rub, "priceCurrency": "RUB", "availability": "https://schema.org/InStock",
+                   "shippingDetails": shipping,
                    "url": f"{CANON}{path}?card={c['key']}"},
     } for c in cards]
     graph = [{"@type": "BreadcrumbList", "itemListElement": [

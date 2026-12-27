@@ -1692,7 +1692,8 @@
       renderProduct();
     })
   );
-  $(".lightbox__close").addEventListener("click", () => closeLightbox());
+  // ищем внутри окна карточки: такой же крестик есть у окна «В корзине остался заказ», и он стоит на странице раньше
+  lb.querySelector(".lightbox__close").addEventListener("click", () => closeLightbox());
   lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !lb.hidden && om.hidden) closeLightbox(); });
   $("#lbTurn").addEventListener("click", () => lbCard.turn());

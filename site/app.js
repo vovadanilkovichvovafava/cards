@@ -95,6 +95,14 @@
     if (win && a && e.timeStamp - a.timeStamp < 400 && Math.hypot(e.clientX - a.clientX, e.clientY - a.clientY) < 20 && !win.contains(a.target)) return e.stopImmediatePropagation(), e.preventDefault();
     firstClick = e;
   }, true);
+  // Тач-экран: «наведение» остаётся на том, чего коснулись, и кнопка так и стоит подсвеченной (а снятое сердечко — красным).
+  // Там вид «под курсором» показываем, только пока палец прижат. О нажатии iPhone сообщает стилям, если страница слушает касания
+  if (matchMedia("(hover: none)").matches) {
+    const press = (r) => r.selectorText?.includes(":hover") ? (r.selectorText = r.selectorText.replace(/:hover/g, ":active")) : [...(r.cssRules || [])].forEach(press);
+    const css = $('link[href^="styles.css"]')?.sheet;
+    try { css && press(css); } catch {}  // стили не загрузились или не читаются — сайт работает как раньше
+    document.addEventListener("touchstart", () => {}, { passive: true });
+  }
   // Какая это страница сайта (body data-page): index, catalog, collection, builder, how, about, contacts, privacy, offer
   const PAGE = document.body.dataset.page || "index";
   // Переключатель языка RU | EN: выбор запоминается и важнее языка браузера

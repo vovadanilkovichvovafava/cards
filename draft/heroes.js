@@ -1,0 +1,170 @@
+// Описания героев для окна карты: роль и 2–3 предложения. Одна запись на героя — общая для всех его версий.
+//   ids  — карточки героя (id из data.js или db<номер> для добавленных через бота)
+//   uni, name — серия и имя: по ним запись найдётся, если карточку удалили и добавили заново
+//   about — текст; нет about — берётся описание этого же героя из data.js (known — его имя в справочнике)
+//   en   — [роль, текст] для английской версии
+// Описание, которое Влад написал в боте (/about), важнее этого файла.
+window.HEROES = [
+  // ---- Берсерк
+  { ids: ["guts", "db33"], uni: "berserk", name: "Гатс Черный Мечник", role: "Чёрный мечник",
+    about: "Гатс с детства живёт на поле боя. В отряде Сокола он впервые находит товарищей, за которых готов сражаться по собственной воле.",
+    en: ["The Black Swordsman", "Guts has lived on the battlefield since childhood. In the Band of the Falcon he first finds comrades he is willing to fight for."] },
+  { ids: ["griffith", "db34"], uni: "berserk", name: "Гриффит Фемто", role: "Командир отряда Сокола",
+    about: "Гриффит мечтает о собственном королевстве. За ним идут сотни бойцов, но встреча с Гатсом впервые заставляет его усомниться в своих планах.",
+    en: ["Leader of the Band of the Falcon", "Griffith dreams of a kingdom of his own. Hundreds follow him, yet meeting Guts is the first thing to make him doubt his plans."] },
+  { ids: ["db31"], uni: "berserk", name: "Каска", role: "Воительница отряда Сокола",
+    about: "Каска начинала путь с мечом, который ей дал Гриффит. Со временем она сама научилась вести бойцов за собой и принимать решения в пылу боя.",
+    en: ["Warrior of the Band of the Falcon", "Casca set out with a sword Griffith gave her. In time she learned to lead soldiers herself and to decide in the heat of battle."] },
+  { ids: ["db32"], uni: "berserk", name: "Зод", role: "Бессмертный воин",
+    about: "Зод веками ищет противника, способного выстоять против него. Встреча с двумя молодыми бойцами отряда Сокола запоминается ему надолго.",
+    en: ["The immortal warrior", "For centuries Zodd has looked for an opponent who can stand against him. Two young fighters of the Falcon stay in his memory."] },
+
+  // ---- Реинкарнация безработного
+  { ids: ["rudeus"], role: "Маг из семьи Грейрат",
+    about: "Рудеус с детства изучает магию. С помощью наставницы Рокси он учится выходить за границы привычного мира.",
+    en: ["Mage of the Greyrat family", "Rudeus has studied magic since early childhood. With his teacher Roxy's help he learns to step beyond the world he knows."] },
+  { ids: ["roxy"], role: "Наставница Рудеуса", en: ["Rudeus's teacher"] },
+  { ids: ["eris"], role: "Мечница школы Бога Меча", en: ["Sword God style fighter"] },
+  { ids: ["sylphy"], role: "Подруга детства Рудеуса", en: ["Rudeus's childhood friend"] },
+  { ids: ["ruijerd"], role: "Воин народа супардов", en: ["Warrior of the Superd"] },
+
+  // ---- Атака титанов
+  { ids: ["db8"], uni: "aot", name: "Eren Yeager", role: "Разведкорпус",
+    about: "Книга Армина о далёких землях пробуждает в Эрене мечту увидеть мир за стенами. Ради этой свободы он вступает в Разведкорпус.",
+    en: ["Survey Corps", "Armin's book about distant lands makes Eren dream of the world beyond the walls. For that freedom he joins the Survey Corps."] },
+  { ids: ["db9"], uni: "aot", name: "Levi Ackerman", role: "Капитан Разведкорпуса", en: ["Captain of the Survey Corps"] },
+  { ids: ["db10", "db11"], uni: "aot", name: "Mikasa Ackerman", role: "Боец Разведкорпуса", en: ["Survey Corps soldier"] },
+
+  // ---- Сага о Винланде
+  { ids: ["db14"], uni: "c1", name: "Торффин", role: "Сын Торса",
+    about: "Ещё мальчиком Торфинн услышал от Лейфа о земле за океаном. Спустя годы путь в Винланд становится для него шансом выйти из круга мести.",
+    en: ["Son of Thors", "As a boy Thorfinn heard Leif's tales of a land across the ocean. Years later Vinland becomes his chance to leave the circle of revenge."] },
+  { ids: ["db15"], uni: "c1", name: "Торс", role: "Отец Торфинна", en: ["Thorfinn's father"] },
+  { ids: ["db16"], uni: "c1", name: "Аскелад", role: "Предводитель отряда викингов", en: ["Leader of a Viking band"] },
+  { ids: ["db17"], uni: "c1", name: "Торкелль", role: "Воин-великан", en: ["The giant warrior"] },
+  { ids: ["db18"], uni: "c1", name: "Кнуд", role: "Датский принц", en: ["Prince of the Danes"] },
+  { ids: ["db19"], uni: "c1", name: "Роальд", role: "Змей, страж фермы Кетиля",
+    about: "Роальд скрывает настоящее имя и зовётся Змеем. Он командует охраной фермы Кетиля: днём любит вздремнуть, а с мечом в руке почти не оставляет шансов.",
+    en: ["Snake, guard of Ketil's farm", "Roald hides his real name and goes by Snake. He leads the guards of Ketil's farm: fond of a daytime nap, deadly with a sword."] },
+
+  // ---- ДжоДжо
+  { ids: ["db26"], uni: "c3", name: "Куджо Джотаро", role: "Владелец стенда Star Platinum",
+    about: "Чтобы спасти мать, Джотаро отправляется в Египет. Его стенд Star Platinum наносит удары с такой точностью, что может поймать пулю в полёте.",
+    en: ["User of the Stand Star Platinum", "To save his mother, Jotaro sets off for Egypt. His Stand, Star Platinum, is precise enough to catch a bullet in flight."] },
+  { ids: ["db27"], uni: "c3", name: "Дио Брандо", role: "Владелец стенда The World",
+    about: "Дио вырос в нищете и решил, что возьмёт от мира всё. Вражда с семьёй Джостаров растянулась на поколения, а его стенд The World способен остановить время.",
+    en: ["User of the Stand The World", "Raised in poverty, Dio decided to take everything from the world. His feud with the Joestars spans generations, and The World can stop time."] },
+  { ids: ["db28"], uni: "c3", name: "Карс", role: "Предводитель Людей из колонны",
+    about: "Карс тысячи лет ищет Красный камень Эйши, чтобы больше не бояться солнца. Он хладнокровен и умён, а клинки прячет прямо в собственных руках.",
+    en: ["Leader of the Pillar Men", "For millennia Kars has hunted the Red Stone of Aja so he need not fear the sun. Cold and clever, he hides blades in his own arms."] },
+  { ids: ["db29"], uni: "c3", name: "Нориаки Какёин", role: "Владелец стенда Hierophant Green",
+    about: "Какёин с детства видел свой стенд и не находил того, кто бы его понял. В пути с Джотаро у него появляются друзья, а Hierophant Green бьёт изумрудными брызгами.",
+    en: ["User of the Stand Hierophant Green", "Kakyoin saw his Stand since childhood and met no one who understood. Travelling with Jotaro he finds friends at last."] },
+  { ids: ["db30"], uni: "c3", name: "Кира Ёсикагэ", role: "Владелец стенда Killer Queen",
+    about: "Кира хочет только тихой жизни и крепкого сна в городке Морио. За внешностью скромного служащего прячется убийца, чей стенд превращает предметы в бомбы.",
+    en: ["User of the Stand Killer Queen", "Kira wants only a quiet life and sound sleep in Morioh. Behind the modest clerk hides a killer whose Stand turns objects into bombs."] },
+
+  // ---- Наруто
+  { ids: ["db35"], uni: "c4", name: "Узумаки Наруто", role: "Шиноби Скрытого Листа",
+    about: "Наруто мечтает стать Хокаге, чтобы деревня наконец его признала. Он знает, каково быть изгоем, и первым протягивает руку тем, кто остался один.",
+    en: ["Shinobi of the Hidden Leaf", "Naruto dreams of becoming Hokage so the village will finally accept him. He knows what it is to be an outcast and reaches out first."] },
+  { ids: ["db41"], uni: "c4", name: "Учиха Саске", role: "Последний из клана Учиха", known: "Саске", en: ["Last of the Uchiha clan"] },
+  { ids: ["db37"], uni: "c4", name: "Хатаке Какаши", role: "Наставник команды №7", known: "Какаши", en: ["Teacher of Team 7"] },
+  { ids: ["db42"], uni: "c4", name: "Учиха Итачи", role: "Старший брат Саске", known: "Итачи", en: ["Sasuke's elder brother"] },
+  { ids: ["db39"], uni: "c4", name: "Харуно Сакура", role: "Ниндзя-медик команды №7",
+    about: "Сакура начинала как прилежная ученица, которая боялась отстать от друзей. Уроки Цунаде сделали её врачом, а её удар раскалывает землю.",
+    en: ["Medical ninja of Team 7", "Sakura began as a diligent student afraid of falling behind. Tsunade's lessons made her a healer whose punch splits the ground."] },
+  { ids: ["db40"], uni: "c4", name: "Цунаде", role: "Одна из легендарных саннинов",
+    about: "Цунаде считают лучшим врачом мира шиноби и самым невезучим игроком в азартные игры. Вспыльчивая и щедрая, она одним пальцем отбрасывает противника.",
+    en: ["One of the legendary Sannin", "Tsunade is the finest healer among shinobi and the unluckiest of gamblers. She can send an opponent flying with one finger."] },
+  { ids: ["db60"], uni: "c4", name: "Хьюга Хината", role: "Наследница клана Хьюга",
+    about: "Хината тихая и застенчивая, но не отступает от данного слова. Смелости она учится у Наруто, а Бьякуган помогает ей видеть то, что скрыто от других.",
+    en: ["Heiress of the Hyuga clan", "Quiet and shy, Hinata never goes back on her word. She learns courage from Naruto, and her Byakugan sees what others cannot."] },
+  { ids: ["db61"], uni: "c4", name: "Яманака Ино", role: "Куноичи клана Яманака",
+    about: "Ино помогает в цветочной лавке семьи и знает язык цветов. Подруга и соперница Сакуры, она умеет переносить своё сознание в чужое тело.",
+    en: ["Kunoichi of the Yamanaka clan", "Ino helps at the family flower shop. Sakura's friend and rival, she can transfer her mind into another person's body."] },
+  { ids: ["db62"], uni: "c4", name: "Учиха Мадара", role: "Легендарный глава клана Учиха",
+    about: "Мадара вырос в эпоху войн и мальчишкой мечтал о мире вместе с Хаширамой. Дружба обернулась великим соперничеством, о котором помнят до сих пор.",
+    en: ["Legendary head of the Uchiha", "Madara grew up in an age of war and dreamed of peace with Hashirama. Their friendship became a rivalry remembered to this day."] },
+  { ids: ["db63"], uni: "c4", name: "Учиха Обито", role: "Товарищ Какаши по команде",
+    about: "Обито вечно опаздывал, потому что по дороге помогал старикам. Он мечтал стать Хокаге, и его слова о друзьях Какаши пронёс через всю жизнь.",
+    en: ["Kakashi's teammate", "Obito was always late because he stopped to help the elderly. He dreamed of becoming Hokage, and Kakashi never forgot his words."] },
+  { ids: ["db64"], uni: "c4", name: "Тоби", role: "Участник Акацуки в маске",
+    about: "Тоби носит оранжевую маску с одним отверстием и дурачится даже в бою. В Акацуки его не принимают всерьёз, и это, похоже, вполне его устраивает.",
+    en: ["Masked member of the Akatsuki", "Tobi wears an orange mask with a single hole and fools around even in battle. Nobody takes him seriously, which seems to suit him."] },
+  { ids: ["db65"], uni: "c4", name: "Сенджу Хаширама", role: "Первый Хокаге",
+    about: "Хаширама основал Скрытый Лист, чтобы дети больше не гибли на войне. Он выращивает леса силой чакры и громко смеётся, а от упрёков тут же раскисает.",
+    en: ["The First Hokage", "Hashirama founded the Hidden Leaf so children would no longer die in wars. He grows forests with chakra and laughs out loud."] },
+  { ids: ["db66"], uni: "c4", name: "Намикадзе Минато", role: "Четвёртый Хокаге",
+    about: "Минато прозвали Жёлтой молнией: он оказывается рядом раньше, чем противник моргнёт. Он придумал Расенган и остался в памяти деревни мягким и отважным.",
+    en: ["The Fourth Hokage", "Minato is called the Yellow Flash: he is beside you before you can blink. He created the Rasengan and is remembered as gentle and brave."] },
+  { ids: ["db67"], uni: "c4", name: "Орочимару", role: "Один из легендарных саннинов",
+    about: "Орочимару хочет изучить все техники на свете, а для этого ему мало одной жизни. Гениальный учёный и повелитель змей, он не признаёт запретов.",
+    en: ["One of the legendary Sannin", "Orochimaru wants to learn every technique there is, and one life is not enough. A brilliant scientist who accepts no bans."] },
+
+  // ---- Ван Пис
+  { ids: ["db43"], uni: "c6", name: "Монки Д. Луффи", role: "Капитан пиратов Соломенной Шляпы",
+    about: "Луффи собирает команду, чтобы найти Ван Пис и стать Королём пиратов. Для него это значит быть самым свободным человеком в море.",
+    en: ["Captain of the Straw Hat Pirates", "Luffy gathers a crew to find the One Piece and become King of the Pirates. To him that means being the freest person at sea."] },
+  { ids: ["db44"], uni: "c6", name: "Ророноа Зоро", role: "Мечник Соломенной Шляпы", en: ["Swordsman of the Straw Hats"] },
+  { ids: ["db45"], uni: "c6", name: "Нами", role: "Штурман Соломенной Шляпы", en: ["Navigator of the Straw Hats"] },
+  { ids: ["db46"], uni: "c6", name: "Усопп", role: "Снайпер Соломенной Шляпы", en: ["Sniper of the Straw Hats"] },
+  { ids: ["db47"], uni: "c6", name: "Винсмок Санджи", role: "Кок Соломенной Шляпы", en: ["Cook of the Straw Hats"] },
+  { ids: ["db54"], uni: "c6", name: "Чоппер", role: "Врач Соломенной Шляпы", en: ["Doctor of the Straw Hats"] },
+  { ids: ["db55"], uni: "c6", name: "Робин", role: "Археолог Соломенной Шляпы", en: ["Archaeologist of the Straw Hats"] },
+  { ids: ["db56"], uni: "c6", name: "Фрэнки", role: "Плотник Соломенной Шляпы",
+    about: "Фрэнки сам перестроил своё тело в киборга и заряжается колой. Он построил «Таузенд Санни» и мечтает увидеть, как его корабль обойдёт весь мир.",
+    en: ["Shipwright of the Straw Hats", "Franky rebuilt his own body into a cyborg and runs on cola. He built the Thousand Sunny and dreams of seeing it sail the world."] },
+  { ids: ["db57"], uni: "c6", name: "Брук", role: "Музыкант Соломенной Шляпы",
+    about: "Брук — скелет с пышной причёской, скрипкой и запасом шуток про кости. Он хранит обещание вернуться к киту Лабуну, который ждёт его у мыса.",
+    en: ["Musician of the Straw Hats", "Brook is a skeleton with big hair, a violin and plenty of bone jokes. He keeps his promise to return to Laboon the whale."] },
+  { ids: ["db58"], uni: "c6", name: "Джинбей", role: "Рулевой Соломенной Шляпы",
+    about: "Джинбей — рыбочеловек и мастер каратэ, которому послушна сама вода. Спокойный и надёжный, он мечтает, чтобы люди и рыболюди жили как равные.",
+    en: ["Helmsman of the Straw Hats", "Jinbe is a fish-man and a karate master whom water itself obeys. Calm and reliable, he wants humans and fish-men to live as equals."] },
+  { ids: ["db59"], uni: "c6", name: "Хэнкок", role: "Императрица острова Амазон Лили",
+    about: "Хэнкок правит островом воительниц и обращает в камень тех, кто ею очарован. На Луффи её чары не действуют, и гордая императрица теряет покой.",
+    en: ["Empress of Amazon Lily", "Hancock rules an island of women warriors and turns admirers to stone. Her charm fails on Luffy, and the proud empress loses her calm."] },
+
+  // ---- GTA VI
+  { ids: ["db48"], uni: "c7", name: "Лусия Каминос", role: "Леонида",
+    about: "После выхода из тюрьмы Люсия хочет начать заново. Вдвоём с Джейсоном ей предстоит понять, насколько они могут доверять друг другу.",
+    en: ["Leonida", "Fresh out of prison, Lucia wants to start over. She and Jason have to find out how far they can trust each other."] },
+  { ids: ["db49"], uni: "c7", name: "Jacon Duval", role: "Напарник Люсии",
+    about: "Джейсон вырос среди мошенников и ушёл в армию, чтобы сбежать от прошлого. Теперь он на островах Леониды берётся за работу контрабандистов и ждёт лёгкой жизни.",
+    en: ["Lucia's partner", "Jason grew up around grifters and joined the army to escape. Now in the Leonida Keys he works for smugglers and waits for an easier life."] },
+  { ids: ["db50"], uni: "c7", name: "Cal Hampton", role: "Друг Джейсона",
+    about: "Кэл уверен, что за всеми следят, и сам подслушивает береговую охрану. Ему спокойнее дома: пиво под рукой, а в браузере открыт приватный режим.",
+    en: ["Jason's friend", "Cal is sure everyone is being watched, so he listens in on the Coast Guard. He feels safest at home with a beer and a private tab."] },
+  { ids: ["db51"], uni: "c7", name: "Boobie Ike", role: "Легенда Вайс-Сити",
+    about: "Буби начинал на улице, а теперь владеет недвижимостью, клубом и студией звукозаписи. Он улыбается всем, пока разговор не заходит о деньгах.",
+    en: ["Vice City legend", "Boobie started on the streets and now owns real estate, a club and a recording studio. He is all smiles until money comes up."] },
+  { ids: ["db52"], uni: "c7", name: "Roxy", role: "Участница дуэта Real Dimez",
+    about: "Рокси дружит с Бэй-Люкс со школы, вместе они и собрали дуэт Real Dimez. Уличный опыт превратился в дерзкие тексты, а впереди охота за новым хитом.",
+    en: ["Half of the duo Real Dimez", "Roxy and Bae-Luxe have been friends since high school and formed Real Dimez together. Street life became bold lyrics."] },
+  // Mandy Russell (db53): достоверных сведений о героине нет — описания пока нет, блок скрыт
+
+  // ---- Новогодние: описываем сцену
+  { ids: ["db68"], uni: "c8", name: "Женская Магия", role: "Новогодняя серия",
+    about: "Героини из разных вселенных собрались у ёлки. На воде дрожат огни гирлянд, а над заснеженными крышами вспыхивает праздничный салют.",
+    en: ["New Year series", "Heroines of different worlds meet by the tree. Garland lights tremble on the water, and fireworks burst over snowy roofs."] },
+  { ids: ["db69"], uni: "c8", name: "Новогодний Альянс", role: "Новогодняя серия",
+    about: "Герои разных вселенных встретились под одной ёлкой: кто-то тянет гирлянду, кто-то уже открывает подарки. Над ними горит звезда и гремит салют.",
+    en: ["New Year series", "Heroes of different worlds meet under one tree: some hang garlands, some already open presents. Fireworks light up the sky."] },
+];
+
+// Упаковки серий: ключ — постоянный id коллекции. Картинка упаковки отдельно от рубашки карточки (back).
+// Нет упаковки — на её месте нейтральная заглушка с названием, рубашка вместо неё не подставляется.
+window.BOOSTERS = {
+  berserk: { img: "berserk", glow: "#d8112f" },
+  mushoku: { img: "mushoku-tensei", glow: "#1f8fb8" },
+  aot: { img: "attack-on-titan", glow: "#c98a1e" },
+  onepiece: { img: "one-piece", glow: "#2466c9" },
+  c1: { img: "vinland-saga", glow: "#1f8f9a" },
+  c3: { img: "jojo", glow: "#7a35d8", short: "ДжоДжо", en: "JoJo" },
+  c4: { img: "naruto", glow: "#d8661a" },
+  c6: { img: "one-piece", glow: "#2466c9" },
+  c7: { img: "gta-vi", glow: "#d0319a" },
+  c8: { img: "new-year", glow: "#b3243c", short: "Новогодние", en: "New Year" },
+};
+// Номер, напечатанный на карточке, там, где он не совпадает с порядком героя в серии (бонусные «Берсерка»)
+window.CARD_NUMBERS = { db33: 1, db34: 2 };

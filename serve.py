@@ -26,6 +26,7 @@ import urllib.parse
 import uuid
 
 from admin import Admin
+from draft import Draft
 from catalog_bot import Bot, Store, image_type
 import push
 import seo
@@ -132,6 +133,7 @@ def render_page(name):  # noqa: D401
 STORE = Store(os.environ["DATABASE_URL"]) if os.environ.get("DATABASE_URL") else None
 ADMIN = Admin(STORE) if STORE else None
 REVIEWS = Reviews(STORE) if STORE else None
+DRAFT = Draft(STORE, ADMIN)  # закрытый черновик нового дизайна, см. draft.py
 _review_hits = {}
 # Страница админки: картинки и стили записанных сессий — только со своего сервера и Google Fonts,
 # чтобы подделанная запись не могла ничего загрузить с чужого сайта
@@ -275,6 +277,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             path_only = path_only.rstrip("/")
         if "/partials" in path_only or "/." in path_only:
             return self.send_404()
+        if path_only == "/draft" or path_only.startswith("/draft/"):
+            if self.path.split("?", 1)[0] == "/draft":
+                self.send_response(302)
+                self.send_header("Location", "/draft/")
+                self.send_header("Content-Length", "0")
+                return self.end_headers()
+            path_only = path_only[len("/draft"):] or "/"
+            try:
+                if DRAFT.get(self, path_only, PAGES, COLLECTION):
+                    return
+            except Exception as e:
+                print("draft error:", repr(e), file=sys.stderr)
+                return self.reply(500, {"ok": False, "error": "Ошибка сервера"})
+            if not path_only.startswith(("/assets/", "/media/")) and path_only not in ("/catalog.js", "/api/reviews") and "/" in path_only[1:]:
+                return self.send_404()
+            self.path = self.path[len("/draft"):]  # общий файл: дальше его отдаёт основной сайт
         if path_only == "/health":
             db = None
             if STORE:
@@ -469,6 +487,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 print("ingest error:", repr(e), file=sys.stderr)
                 code, payload = 500, {"ok": False}
             return self.reply(code, payload)
+        if path_only.startswith("/draft/"):
+            try:
+                return DRAFT.post(self, path_only[len("/draft"):])
+            except Exception as e:
+                print("draft error:", repr(e), file=sys.stderr)
+                return self.reply(500, {"ok": False, "error": "Ошибка сервера"})
         if path_only.startswith("/api/admin/"):
             body = self.read_body(64 * 1024)
             return self.admin_api("POST", path_only, query, body or b"{}")

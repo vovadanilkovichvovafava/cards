@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Страницы живут по адресам /catalog, /catalog/berserk… — все пути считаем от корня сайта -->
+  <base href="/">
+  <title>Aniverse Flip — стерео-карточки по аниме</title>
+  <meta name="description" content="Стерео-карточки с любимыми персонажами аниме — или с тобой и твоими друзьями. Наклони — и картинка оживает.">
+  <link rel="preload" as="image" href="assets/boosters/naruto.webp" fetchpriority="high">
+<!--#include head-->
+</head>
+<body data-page="index">
+
+<!--#include header-->
+
+<main id="top">
+  <!-- Первый экран: упаковки серий. Листаются пальцем, мышью и стрелками; из центральной выглядывает первая карта -->
+  <section class="hx" aria-labelledby="heroTitle">
+    <div class="hx__bg" id="hxBg" aria-hidden="true"></div>
+    <div class="wrap hx__in">
+      <div class="hx__text">
+        <p class="hx__kick">Коллекционные стерео-карточки</p>
+        <h1 class="hx__title" id="heroTitle">Твой герой <span>внутри</span></h1>
+        <p class="hx__sub"><span>Два кадра в одной карточке</span><span class="hx__wide">. Наклони её, чтобы увидеть второй образ героя.</span></p>
+      </div>
+      <div class="hx__stage" id="hxStage" role="group" aria-roledescription="карусель" aria-label="Коллекции: листай влево и вправо"></div>
+      <div class="hx__nav">
+        <button type="button" class="round" data-hx="-1" aria-label="Предыдущая коллекция"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="hx__dots" id="hxDots" aria-hidden="true"></div>
+        <button type="button" class="round" data-hx="1" aria-label="Следующая коллекция"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="hx__cap" aria-live="polite"><h2 id="hxName">&nbsp;</h2><p id="hxMeta">&nbsp;</p></div>
+      <div class="hx__cta">
+        <a class="btn" id="hxOpen" href="catalog"><span>Открыть коллекцию</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--ghost hx__all" href="catalog"><span>Весь каталог</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Своя карточка: по фото или любой персонаж — ведёт в конструктор -->
+  <div class="wrap">
+    <a href="builder?preset=photo" class="own">
+      <span class="own__pics" aria-hidden="true"><img src="assets/cards/sm/guts-special-a.jpg" alt="" width="400" height="539"><img src="assets/cards/sm/guts-common-a.jpg" alt="" width="400" height="539"></span>
+      <span class="own__txt"><b>Своя карточка</b><span>По фото или с твоим героем</span></span>
+      <span class="own__go"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Перейти в конструктор</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+    </a>
+  </div>
+
+  <!-- НОВИНКИ -->
+  <section class="section" id="new">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">Новинки</h2><a href="catalog" class="sechead__more">Весь каталог</a></div>
+      <div class="newcards" id="newCards"></div>
+    </div>
+  </section>
+
+  <!-- ОТЗЫВЫ: три последних, остальные — на странице /reviews -->
+  <section class="section" id="homeReviews">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">Отзывы</h2><a href="reviews" class="sechead__more">Все отзывы</a></div>
+      <div class="rv-sum" id="rvSum"></div>
+      <div class="rv-list rv-list--home" id="rvList"></div>
+      <a href="reviews#rvForm" class="btn btn--ghost rv-cta">Оставить отзыв</a>
+    </div>
+  </section>
+
+  <!-- АКЦИИ -->
+  <section class="section" id="promo" hidden>
+    <div class="wrap">
+      <h2 class="h2">Акции</h2>
+      <div class="promos" id="promos"></div>
+    </div>
+  </section>
+
+</main>
+
+<!--#include footer-->
+
+<!--#include overlays-->
+<!--#include scripts-->
+</body>
+</html>

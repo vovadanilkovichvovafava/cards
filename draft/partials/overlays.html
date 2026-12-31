@@ -1,0 +1,167 @@
+<!-- Меню, избранное, корзина: выезжают справа -->
+<div class="drawer" id="menuDrawer" hidden>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Меню">
+    <div class="drawer__head"><h3>Меню</h3><button type="button" class="icon-btn" data-dclose aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <nav class="menu">
+      <a href="./">Главная</a>
+      <a href="catalog">Каталог</a>
+      <a href="builder">Собрать свою карточку</a>
+      <a href="how">Как это работает</a>
+      <a href="reviews">Отзывы</a>
+      <a href="about">О нас</a>
+      <a href="contacts">Контакты</a>
+    </nav>
+    <div class="drawer__foot">
+      <div class="menu__social" id="menuSocial"></div>
+      <div class="region" role="group" aria-label="Валюта цен"><button type="button" data-region="BYN" aria-pressed="false">BYN</button><span aria-hidden="true">|</span><button type="button" data-region="RUS" aria-pressed="true">RUS</button></div>
+      <div class="lang-sw" role="group" aria-label="Язык сайта"><button type="button" data-setlang="ru">RU</button><button type="button" data-setlang="en">EN</button></div>
+      <a href="builder" class="btn btn--full" data-dlink>Заказать карточку</a>
+    </div>
+  </div>
+</div>
+
+<div class="drawer" id="favDrawer" hidden>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Избранное">
+    <div class="drawer__head"><h3>Избранное</h3><button type="button" class="icon-btn" data-dclose aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="dlist" id="favList"></div>
+  </div>
+</div>
+
+<div class="drawer" id="cartDrawer" hidden>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Корзина">
+    <div class="drawer__head"><h3>Корзина</h3><button type="button" class="icon-btn" data-dclose aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="dlist" id="cartList"></div>
+    <div class="drawer__foot" id="cartFoot">
+      <p class="cart-promo" id="cartPromo" hidden></p>
+      <div class="cart-total"><span>Итого</span><b id="cartTotal"></b></div>
+      <button type="button" class="btn btn--full" id="cartOrder">Оформить заказ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Уходит с сайта, а в корзине карточки: «Оформить?» — да (оформление) или нет (корзина очищается) -->
+<div class="leave" id="leaveModal" hidden>
+  <div class="leave__box" role="dialog" aria-modal="true" aria-labelledby="leaveTitle" tabindex="-1">
+    <button type="button" class="lightbox__close leave__close" data-leave="stay" aria-label="Продолжить покупки"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="leave__cards" id="leaveCards"></div>
+    <h3 id="leaveTitle">В корзине остался заказ</h3>
+    <p class="leave__sum" id="leaveSum"></p>
+    <p class="leave__q">Оформить его?</p>
+    <button type="button" class="btn btn--full" data-leave="yes">Да, оформить заказ</button>
+    <button type="button" class="btn btn--ghost btn--full" data-leave="no">Нет, очистить корзину</button>
+    <button type="button" class="leave__stay" data-leave="stay">Продолжить покупки</button>
+  </div>
+</div>
+
+<!-- Окно карточки: карусель карточек серии, покупка, о персонаже, другие коллекции -->
+<div class="lightbox" id="lightbox" hidden>
+  <div class="pd" role="dialog" aria-modal="true" aria-labelledby="lbTitle" tabindex="-1">
+    <div class="pd__bg" id="lbBg" aria-hidden="true"></div>
+    <div class="pd__bar">
+      <button type="button" class="pd__back" data-lbclose><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg><span id="lbUni"></span></button>
+      <button type="button" class="round sound-toggle lb-sound" id="lbSound" aria-pressed="true" aria-label="Звук цитаты" title="Звук цитаты" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path class="sound-toggle__on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="sound-toggle__off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+      <button type="button" class="round" id="lbZoom" aria-pressed="false" aria-label="Увеличить карту"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button type="button" class="round" id="lbFav" aria-pressed="false" aria-label="В избранное"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg></button>
+      <button type="button" class="round" data-lbclose aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="lb-stage pd__stage">
+      <span class="lb-side lb-side--prev" id="lbPrevCard" aria-hidden="true"><img alt=""></span>
+      <div class="flip flip--big" id="lightboxCard"></div>
+      <span class="lb-side lb-side--next" id="lbNextCard" aria-hidden="true"><img alt=""></span>
+      <button type="button" class="round lb-arrow" data-lbnav="-1" aria-label="Предыдущая карточка"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="round lb-arrow lb-arrow--next" data-lbnav="1" aria-label="Следующая карточка"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <p class="pd__hint"><span class="on-touch">Проведи пальцем по карте</span><span class="on-hover">Проведи мышью по карте для перелива</span></p>
+    </div>
+    <div class="pd__panel">
+      <p class="pd__kick"><span id="lbNum"></span><i aria-hidden="true">/</i><span id="lbVer"></span></p>
+      <div class="pd__head"><h3 id="lbTitle"></h3><div class="pd__price"><b id="lbTotal"></b><span id="lbUnit"></span></div></div>
+      <div class="pd__about" id="lbAbout"><b id="lbRole"></b><p id="lbAboutText"></p></div>
+      <div class="pd__row">
+        <div class="pd__ver" id="lbRarity" role="group" aria-label="Версия карты"></div>
+        <button type="button" class="pd__turn" id="lbTurn" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5M4 4v4h4M4 13a8 8 0 0 0 14.5 3.5M20 20v-4h-4"/></svg><span>Оборот карты</span></button>
+      </div>
+      <div class="pd__row">
+        <span class="lb-stock" id="lbStock"></span>
+        <div class="qty">
+          <button type="button" data-lbqty="-1" aria-label="Меньше">−</button>
+          <output id="lbQty">1</output>
+          <button type="button" data-lbqty="1" aria-label="Больше">+</button>
+        </div>
+      </div>
+      <div class="pd__cta">
+        <button type="button" class="btn" id="lbOrder">Заказать</button>
+        <button type="button" class="btn btn--ghost" id="lbCart"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg>В корзину</button>
+      </div>
+      <button type="button" class="pd__want" id="lbWant"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Настроить под себя</button>
+    </div>
+    <section class="pd__others">
+      <div class="lb-others__head"><h4 class="lb-kicker lb-kicker--big">Другие коллекции</h4><a href="catalog" class="lb-more">Смотреть все</a></div>
+      <div class="pd__olist" id="lbOthers"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Оформление заказа -->
+<div class="omodal" id="orderModal" hidden>
+  <div class="omodal__box" role="dialog" aria-modal="true" aria-labelledby="omTitle" tabindex="-1">
+    <button type="button" class="lightbox__close" data-oclose aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <form id="orderForm" novalidate>
+    <div class="omodal__step" id="omForm">
+      <h3 id="omTitle">Оформление заказа</h3>
+      <dl class="omodal__lines" id="omLines"></dl>
+      <div class="input">
+        <span id="omDelivLabel">Доставка</span>
+        <div class="dpick" id="omDeliv" role="radiogroup" aria-labelledby="omDelivLabel"></div>
+      </div>
+      <label class="input">
+        <span>Как к тебе обращаться</span>
+        <input type="text" id="omName" maxlength="80" autocomplete="name" placeholder="Имя">
+      </label>
+      <div class="input">
+        <span id="omMethodLabel">Где тебе написать *</span>
+        <div class="cpick" id="omMethod" role="radiogroup" aria-labelledby="omMethodLabel">
+          <button type="button" role="radio" data-m="tg" aria-checked="true" class="is-on">Telegram</button>
+          <button type="button" role="radio" data-m="tt" aria-checked="false">TikTok</button>
+          <button type="button" role="radio" data-m="ig" aria-checked="false">Instagram</button>
+        </div>
+      </div>
+      <label class="input">
+        <span id="omContactLabel">Ник в Telegram *</span>
+        <input type="text" id="omContact" maxlength="100" autocomplete="username" placeholder="@nickname" required>
+      </label>
+      <label class="input">
+        <span>Комментарий</span>
+        <textarea id="omComment" maxlength="600" rows="2" placeholder="Пожелания, сроки, доставка"></textarea>
+      </label>
+      <label class="consent">
+        <input type="checkbox" id="omConsent">
+        <span>Согласен(на), что вы используете имя и контакт только чтобы связаться со мной по этому заказу — <a href="privacy" target="_blank">политика конфиденциальности</a></span>
+      </label>
+      <p class="omodal__err" id="omErr" role="alert" hidden></p>
+      <button type="submit" class="btn btn--full" id="omSubmit">Отправить заказ</button>
+      <button type="button" class="omodal__alt" id="omAlt">или написать нам в Telegram самому</button>
+    </div>
+    <div class="omodal__step omodal__done" id="omDone" hidden>
+      <div class="omodal__ok"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
+      <h3 tabindex="-1">Заказ отправлен!</h3>
+      <p>Мы уже получили его и скоро напишем тебе, чтобы согласовать детали и оплату.</p>
+      <div class="omodal__push" id="omPush" hidden>
+        <p>Сообщим, когда отправим заказ или если не сможем тебя найти:</p>
+        <a class="btn btn--full omodal__tg" id="omTgBtn" href="#" target="_blank" rel="noopener" hidden>Следить за заказом в Telegram</a>
+        <button type="button" class="btn btn--ghost btn--full" id="omPushBtn" hidden>🔔 Включить уведомления</button>
+      </div>
+      <button type="button" class="btn btn--full" data-oclose>Отлично</button>
+    </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!-- Нижняя панель на телефоне -->
+<nav class="tabbar" id="tabbar" aria-label="Быстрое меню">
+  <a href="./" data-tab="index"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Главная</span></a>
+  <a href="catalog" data-tab="catalog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Каталог</span></a>
+  <button type="button" data-tabopen="#favDrawer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg><span>Избранное</span><i class="badge" data-mirror="favCount" hidden></i></button>
+  <button type="button" data-tabopen="#cartDrawer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Корзина</span><i class="badge" data-mirror="cartCount" hidden></i></button>
+</nav>

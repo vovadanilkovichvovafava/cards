@@ -195,7 +195,8 @@
     "Доставка Европочтой — 7 BYN, итого уже в заказе": "Delivery by Evropochta — 7 BYN, already in the order total", "Карточка": "Card", "Версия": "Version", "Количество": "Quantity", "Сумма": "Total",
     "Всего карточек": "Total cards", "Фото": "Photos", "Фраза": "Phrase", "Акция 4+1": "4+1 deal", "Акция 2+1": "2+1 deal",
     "Акция «Вся серия»": "Whole series deal", "Своя фраза вместо фразы с карточки": "Own phrase instead of the card's",
-    "Фраза на карточке": "Phrase on the card",
+    "Фраза на карточке": "Phrase on the card", "не указано": "not specified",
+    "свой — фото приложено к заказу последним": "your own — the photo is attached to the order",
     "Как к тебе обращаться": "What should we call you", "Имя": "Name", "Где тебе написать *": "Where should we message you *",
     "Ник в Telegram *": "Telegram username *", "Ник в TikTok *": "TikTok username *", "Ник в Instagram *": "Instagram username *",
     "Номер WhatsApp *": "WhatsApp number *", "Номер телефона *": "Phone number *", "Телефон": "Phone",
@@ -348,6 +349,10 @@
     [/^(.+), (.+), (обычная|особая|бонус|бонусная)$/, (m, c, u, r) => `${c}, ${u}, ${rar(r)}`],
     [/^(.+), (обычная|особая|бонус|бонусная)$/, (m, c, r) => `${c}, ${rar(r)}`],
     [/^(.+), (.+) \((обычная|особая|бонус|бонусная)\)$/, (m, c, u, r) => `${c}, ${u} (${rar(r)})`],
+    [/^(.+) \((обычная|особая|бонус|бонусная)\)$/, (m, c, r) => `${c} (${rar(r)})`],
+    [/^(\d+) карточ(?:ка|ки|ек) из серии бесплатно, (.+)$/, (m, n, p) => `${cards(n)} from the series free, ${p}`],
+    [/^рубашка коллекции «(.+)»$/, (m, x) => `${x} collection back`],
+    [/^как у серии «(.+)»$/, (m, x) => `same as the series: ${x}`],
     [/^Укажи, куда тебе написать: (.+)\.$/, (m, x) => {
       const k = Object.keys(DICT).find((d) => d.toLowerCase() === `${x} *`);
       return `Tell us where to message you: ${k ? DICT[k].replace(" *", "") : x}.`;

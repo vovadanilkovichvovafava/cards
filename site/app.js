@@ -1303,14 +1303,16 @@
     if (forVlad && EN) lines.splice(lines.length - 1, 0, `• Сайт: английская версия, цены в ${REGION === "EUR" ? "евро" : "долларах"}`);
     return lines;
   }
-  // Строки заказа «• Ключ: значение» показываем как чек; итог — отдельной строкой внизу
+  // Строки заказа «• Ключ: значение» показываем как чек; итог — отдельной строкой внизу.
+  // В названии серии бывает своё двоеточие («Mushoku Tensei: Jobless Reincarnation»), поэтому строку с ценой делим по последнему
+  const rowOf = (l) => { const t = l.replace(/^•\s*/, ""), m = t.match(/^(.+): (\d+ × .+)$/s); return m ? m.slice(1) : t.split(/:\s(.*)/s); };
   function renderReceipt() {
-    const rows = orderLines(false).slice(1).map((l) => l.replace(/^•\s*/, "").split(/:\s(.*)/s))
+    const rows = orderLines(false).slice(1).map(rowOf)
       .map(([k, v]) => (k === "Доставка" ? [k, v.replace(/ \(.+?\) — /, " — ").replace(", сумму пришлём", "")]
         : k === "Сумма" && delivId ? ["За карточки", v] : [k, v]));
     if (omOrder.photos.length) rows.splice(rows.length - 1, 0, ["Фото", String(omOrder.photos.length)]);
     $("#omLines").innerHTML = rows.map(([k, v], i) =>
-      `<div class="${i === rows.length - 1 ? "is-total" : ""}"><dt>${esc(k)}</dt><dd>${
+      `<div class="${i === rows.length - 1 ? "is-total" : /^\d+ × /.test(v || "") ? "is-item" : ""}"><dt>${esc(k)}</dt><dd>${
         / \+ доставка$/.test(v || "") ? `${esc(v.replace(/ \+ доставка$/, ""))}<small class="omodal__plus">+ доставка</small>` : esc(v ?? "")}</dd></div>`).join("");
     $$("#omDeliv [data-d]").forEach((b) => { b.classList.toggle("is-on", b.dataset.d === delivId); b.setAttribute("aria-checked", b.dataset.d === delivId); });
     const d = DELIV.find((x) => x.id === delivId);

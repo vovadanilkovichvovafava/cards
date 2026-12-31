@@ -2798,6 +2798,16 @@ html[lang="en"] .seo-about { display: none; }
 /* 320 px: в Unbounded «Персонаж аниме» и «Я / друг по фото» рядом не помещаются */
 @media (max-width: 360px) { .seg button { padding-inline: 2px; font: 600 var(--fs-xs)/1.2 var(--body); } }
 
+/* ---- Форма заказа: чек */
+.omodal__lines { gap: var(--s-2); margin: 0; padding: var(--s-4); border-radius: var(--r-m); font-size: var(--fs-s); line-height: 1.35; }
+/* Две колонки делят строку сами: короткая берёт своё, длинное название переносится, цена остаётся целой */
+.omodal__lines div { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: baseline; gap: var(--s-4); }
+.omodal__lines dt { font-family: var(--body); overflow-wrap: anywhere; }
+.omodal__lines .is-item dt { color: var(--text); }
+.omodal__lines .is-total { margin-top: var(--s-1); padding-top: var(--s-3); border-top: 1px dashed rgba(143, 134, 137, .5); }
+.omodal__lines .is-total dt { font: 600 var(--fd-m)/1 var(--display); }
+.omodal__lines .is-total dd { font-size: var(--fd-l); font-weight: 700; }
+
 /* <<< UI <<< */
 
 

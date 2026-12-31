@@ -3375,7 +3375,7 @@ html[lang="en"] .seo-about { display: none; }
 .rv-thumb button::before { content: ""; position: absolute; inset: -3px -3px -13px -13px; }
 .rv-done { padding-block: var(--s-4); }
 .rv-form, .rv-done { outline: 0; }
-@media (min-width: 861px) { .rv-open { display: none; } .rv-done { scroll-margin-top: var(--s-7); } }
+@media (min-width: 861px) { .rv-open { display: none; } .rv-form, .rv-done { scroll-margin-top: var(--s-7); } }
 /* Телефон: сюда приходят читать, поэтому форма свёрнута, пока её не открыли ссылкой reviews#rvForm */
 @media (max-width: 860px) {
   /* Отступ прокрутки: встают сразу под шапкой, строка с рейтингом из-под неё не выглядывает */

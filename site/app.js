@@ -1377,6 +1377,7 @@
     });
     if (msg) box ? box.after(err) : $("#omSubmit").before(err);
     if (field) field.focus();
+    if (msg) err.scrollIntoView({ block: "nearest" }); // Safari показывает только само поле, текст ошибки остаётся под краем
   }
   // Начал исправлять — ошибка уходит
   $("#omContact").addEventListener("input", (e) => e.target.classList.contains("is-bad") && omError(""));
@@ -2308,6 +2309,7 @@
         });
         if (msg) box ? box.after(p) : $("#rvSubmit").before(p);
         if (el) el.focus();
+        if (msg) p.scrollIntoView({ block: "nearest" });
       };
       $("#rvForm").addEventListener("input", (e) => e.target.classList.contains("is-bad") && err(""));
       $("#rvForm").addEventListener("submit", async (e) => {

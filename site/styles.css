@@ -2993,7 +2993,7 @@ html[lang="en"] .seo-about { display: none; }
 /* Поле занимает всю «таблетку», лупа лежит поверх: ткнуть можно и в неё */
 .search { gap: 0; padding: 0; }
 .search > .ico { flex: none; width: 16px; height: 16px; margin: 0 calc(-16px - var(--s-3)) 0 var(--s-3); pointer-events: none; }
-.search input { padding: 0 0 0 calc(16px + var(--s-5)); border-radius: var(--r-pill); }
+.search input { -webkit-appearance: none; appearance: none; padding: 0 0 0 calc(16px + var(--s-5)); border-radius: var(--r-pill); }
 .search:focus-within { border-color: var(--hot); box-shadow: 0 0 0 3px rgba(216, 17, 47, .22); }
 .search input::-webkit-search-cancel-button {
   --x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
@@ -3050,7 +3050,7 @@ html[lang="en"] .seo-about { display: none; }
 #characterGrid .pick__item--other .pick__img { width: auto; height: auto; aspect-ratio: auto; border: 0; background: none; box-shadow: none; overflow: visible; }
 #characterGrid .pick__item--other b { padding: 0; background: none; font-size: var(--fd-l); }
 
-.backs__item .pick__name { -webkit-line-clamp: 3; overflow-wrap: break-word; hyphens: auto; }
+.backs__item .pick__name { -webkit-line-clamp: 3; overflow-wrap: break-word; }
 @media (min-width: 561px) { .backs { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--s-3) var(--s-2); padding: 0; overflow: visible; } }
 @media (max-width: 560px) { .backs { padding-bottom: 0; } .backs__item { flex-basis: 92px; } .backs ~ .note { margin-top: var(--s-1); } }
 

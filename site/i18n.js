@@ -260,8 +260,8 @@
     "Привет! Заказ: Гатс, особая, 1 шт. Вот реквизиты для оплаты 👇": "Hi! Order: Guts, special, 1 pc. Here's how to pay 👇",
     "Доставка — по тарифу службы, сумму подскажем": "Shipping is at the carrier's rate, we'll tell you the amount",
     "Оплатил ✅": "Paid ✅", "Согласуем и оплачиваешь": "We agree and you pay",
-    "Пишем тебе туда, где удобно: Telegram, TikTok или Instagram. Для карточек под заказ присылаем макет до печати. Заказ оплачивается по реквизитам, которые мы пришлём в чат, доставка — отдельно, по тарифу службы доставки.":
-      "We message you wherever is convenient: Telegram, TikTok or Instagram. For made-to-order cards we send a mockup before printing. You pay using the details we send in the chat; shipping is separate, at the carrier's rate.",
+    "Пишем тебе туда, где удобно: Telegram, TikTok или Instagram. Для карточек под заказ присылаем макет до печати. Заказ оплачивается по реквизитам, которые мы пришлём в чат, доставку выбираешь прямо в форме заказа: Европочта по Беларуси, Белпочта за границу или СДЭК в Россию и страны СНГ — сумма сразу видна в итоге (у СДЭК считаем по тарифу и присылаем).":
+      "We message you wherever is convenient: Telegram, TikTok or Instagram. For made-to-order cards we send a mockup before printing. You pay using the details we send in the chat and choose delivery right in the order form: Evropochta within Belarus, Belpost abroad, or CDEK to Russia and the CIS — the cost shows in your total straight away (for CDEK we work it out at their rate and send it to you).",
     "Печатаем": "We print",
     "Два кадра совмещаем под линзовым покрытием — при наклоне они сменяют друг друга. Срок —":
       "We combine two frames under a lenticular layer — they switch as you tilt the card. Lead time —",

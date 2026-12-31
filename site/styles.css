@@ -2908,17 +2908,58 @@ html[lang="en"] .seo-about { display: none; }
   .work:last-child:nth-child(odd) .tocart { grid-area: 4 / 4; }
 }
 
-/* Описание серии внизу страницы: заголовок слева, текст в колонке справа — на той же сетке, что и карточки */
+/* Описание серии внизу страницы */
 .seo-about { padding-top: var(--s-7); padding-bottom: var(--s-7); }
 .seo-about .wrap { max-width: none; font-size: var(--fs-m); }
 .seo-about__h { font-size: var(--fd-l); line-height: 1.3; margin: 0; text-wrap: balance; }
 .seo-about__h ~ * { max-width: 68ch; }
-@media (min-width: 861px) {
-  .seo-about .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--s-5); align-content: start; }
-  .seo-about__h { grid-row: 1 / span 9; }
-  .seo-about__h ~ * { grid-column: 2; }
-}
 @media (max-width: 860px) { .seo-about { padding-block: var(--s-6); } .seo-about__h { margin-bottom: var(--s-3); } }
+
+/* --- «Как это работает»: раскадровка 2×2 — рамка только у картинки, подпись под ней --- */
+.howp__steps { gap: var(--s-7) var(--s-5); margin: 0; }
+.howp__step { display: block; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.howp__pic { height: 280px; border-radius: var(--r-m); background: radial-gradient(50% 70% at 50% 60%, rgba(216, 17, 47, .2), transparent), var(--paper); }
+.howp__pic--fan img { width: 132px; }
+.howp__pic--fan img:nth-child(2) { width: 152px; }
+.howp__pic--frames img { width: 140px; }
+.howp__pic--frames { gap: var(--s-4); }
+.howp__pic--chat { padding: var(--s-5) max(var(--s-5), 50% - 220px); }
+.bub { max-width: 92%; padding: var(--s-2) var(--s-3); font-size: var(--fs-m); line-height: 1.4; }
+.howp__txt { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-4); }
+.howp__txt h3 { font-size: clamp(var(--fd-s), 4.4vw, var(--fd-l)); }
+.howp__n { border-radius: var(--r-s); font-weight: 600; }
+.howp__txt > :is(p, a) { grid-column: 2; margin: 0; }
+.howp__txt > a { margin-bottom: -10px; }
+.howp__txt p { max-width: 60ch; font-size: var(--fs-m); line-height: 1.55; }
+.howp .howp__cta { margin-top: var(--s-7); }
+@media (min-width: 561px) {
+  .howp__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .howp__cta { flex-direction: row; }
+  .howp__cta .btn { flex: none; width: auto; }
+}
+@media (max-width: 860px) {
+  .howp__steps { gap: var(--s-6) var(--s-4); }
+  .howp__pic { height: 208px; }
+  .howp__pic--fan img { width: 100px; }
+  .howp__pic--fan img:nth-child(2) { width: 116px; }
+  .howp__pic--frames img { width: 112px; }
+  .howp__pic--chat { padding: var(--s-4); }
+  .bub { font-size: var(--fs-s); }
+  .howp .howp__cta { margin-top: var(--s-6); }
+}
+@media (max-width: 560px) {
+  .howp__pic--chat { height: auto; padding-block: var(--s-5); }
+  .howp__txt > :is(p, a) { grid-column: 1 / -1; }
+}
+
+/* --- Заголовок слева, текст в двух правых колонках — по той же сетке, что и подвал --- */
+:is(.seo-about, #faq) .wrap { width: min(1180px, 100% - 32px); }
+@media (min-width: 861px) {
+  :is(.seo-about, #faq) .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-5); align-content: start; }
+  :is(.seo-about, #faq) .wrap > * { grid-column: 2 / -1; }
+  :is(.seo-about, #faq) .wrap > :first-child { grid-area: 1 / 1 / span 20 / 2; }
+  :is(.seo-about, #faq) .wrap > :nth-child(-n + 2) { align-self: baseline; margin-top: 0; }   /* заголовок и первая строка справа — на одной линии */
+}
 
 /* --- Подвал: три колонки по сетке страницы, внизу одна строка с документами и языком --- */
 .footer { padding: var(--s-7) 0 var(--s-5); }

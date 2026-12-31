@@ -21,7 +21,7 @@
   const btn = el('<button type="button" class="nt-btn" data-noi18n>Правки</button>');
   const box = el('<section class="nt" data-noi18n aria-label="Правки к черновику" hidden></section>');
   document.body.append(btn, box);
-  const page = () => location.pathname.replace(/^\/draft/, "") + location.search;
+  const page = () => location.pathname.replace(/^\/[^/]+/, "") + location.search;
   let items = [], me = 0, edit = false, spot = null, on = null;
   const api = async (body) => { const r = await fetch("api/notes", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}); return r.json(); };
   async function load() {

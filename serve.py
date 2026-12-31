@@ -26,7 +26,7 @@ import urllib.parse
 import uuid
 
 from admin import Admin
-from draft import Draft
+from draft import Draft, PATH as DRAFT_PATH
 from catalog_bot import Bot, Store, image_type
 import push
 import seo
@@ -277,13 +277,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             path_only = path_only.rstrip("/")
         if "/partials" in path_only or "/." in path_only:
             return self.send_404()
-        if path_only == "/draft" or path_only.startswith("/draft/"):
-            if self.path.split("?", 1)[0] == "/draft":
+        if path_only == DRAFT_PATH or path_only.startswith(DRAFT_PATH + "/"):
+            if self.path.split("?", 1)[0] == DRAFT_PATH:
                 self.send_response(302)
-                self.send_header("Location", "/draft/")
+                self.send_header("Location", DRAFT_PATH + "/")
                 self.send_header("Content-Length", "0")
                 return self.end_headers()
-            path_only = path_only[len("/draft"):] or "/"
+            path_only = path_only[len(DRAFT_PATH):] or "/"
             try:
                 if DRAFT.get(self, path_only, PAGES, COLLECTION):
                     return
@@ -292,7 +292,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.reply(500, {"ok": False, "error": "Ошибка сервера"})
             if not path_only.startswith(("/assets/", "/media/")) and path_only not in ("/catalog.js", "/api/reviews") and "/" in path_only[1:]:
                 return self.send_404()
-            self.path = self.path[len("/draft"):]  # общий файл: дальше его отдаёт основной сайт
+            self.path = self.path[len(DRAFT_PATH):]  # общий файл: дальше его отдаёт основной сайт
         if path_only == "/health":
             db = None
             if STORE:
@@ -487,9 +487,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 print("ingest error:", repr(e), file=sys.stderr)
                 code, payload = 500, {"ok": False}
             return self.reply(code, payload)
-        if path_only.startswith("/draft/"):
+        if path_only.startswith(DRAFT_PATH + "/"):
             try:
-                return DRAFT.post(self, path_only[len("/draft"):])
+                return DRAFT.post(self, path_only[len(DRAFT_PATH):])
             except Exception as e:
                 print("draft error:", repr(e), file=sys.stderr)
                 return self.reply(500, {"ok": False, "error": "Ошибка сервера"})

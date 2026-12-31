@@ -1,4 +1,4 @@
-# Черновик нового дизайна: /draft/ — видят только вошедшие в админку. Покупателям и поисковикам он недоступен.
+# Черновик нового дизайна по адресу PATH — видят только вошедшие в админку. Покупателям и поисковикам он недоступен.
 #
 # Папка draft/ — только изменённые файлы; всё остальное (карты, данные каталога, отзывы) берётся с основного сайта.
 # Заказы, отзывы и статистика отсюда не отправляются. Правки пишут кнопкой «Правки» (draft/notes.js), хранятся в базе.
@@ -10,6 +10,8 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.join(ROOT, "draft")
 SITE = os.path.join(ROOT, "site")
+# Случайный адрес, чтобы на черновик не попадали нечаянно. Защищает не он, а вход: репозиторий открытый
+PATH = "/maket-m9pnus7xrbvh9x"
 INCLUDE = re.compile(r"<!--#include ([a-z]+)-->")
 # Вход тем же аккаунтом, что и в админку. Cookie входа браузер не шлёт при переходе по ссылке из мессенджера
 # (SameSite=Strict), поэтому страница сначала один раз переоткрывает себя сама — вошедший увидит черновик сразу
@@ -54,12 +56,12 @@ class Draft:
     def page(self, name):
         part = lambda m: open(os.path.join(DIR, "partials", m[1] + ".html"), encoding="utf-8").read()
         src = next(p for p in (os.path.join(DIR, name), os.path.join(SITE, name)) if os.path.isfile(p))
-        out = INCLUDE.sub(part, open(src, encoding="utf-8").read()).replace('<base href="/">', '<base href="/draft/">')
+        out = INCLUDE.sub(part, open(src, encoding="utf-8").read()).replace('<base href="/">', f'<base href="{PATH}/">')
         out = re.sub(r'\s*<script src="track\.js[^>]*></script>', "", out)  # статистика — только с настоящего сайта
         return out.replace("</body>", '<script src="notes.js?v=1" defer></script>\n</body>')
 
     def get(self, h, path, pages, collection):
-        """path — адрес без /draft. Возвращает True, если ответ отправлен; False — файл общий, его отдаст основной сайт."""
+        """path — адрес без PATH. Возвращает True, если ответ отправлен; False — файл общий, его отдаст основной сайт."""
         try:
             me = self.admin and self.admin.current(h)
         except Exception as e:

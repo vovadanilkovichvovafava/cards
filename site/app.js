@@ -33,7 +33,7 @@
       CHARACTERS.push(c);
     }
     // Описание из бота написано по-русски — в английской версии остаётся описание известного героя
-    if (about && !(window.LANG === "en" && /[а-яё]/i.test(about))) c.about = about;
+    if (/[a-zа-яё]/i.test(about || "") && !(window.LANG === "en" && /[а-яё]/i.test(about))) c.about = about;  // одна точка — не описание
   });
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -420,7 +420,19 @@
     });
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer) closeDrawer(); });
+  // Пока открыто окно или панель, Tab ходит по кругу внутри, а не по странице под ними. Порядок — сверху вниз
+  const topWindow = () => ["#orderModal", "#leaveModal", "#cardEditor", "#lightbox"].map((s) => $(s)).find((w) => w && !w.hidden) || drawer;
+  addEventListener("keydown", (e) => {
+    const w = e.key === "Tab" && topWindow();
+    if (!w) return;
+    const list = $$("a[href], button, input, select, textarea", w).filter((n) => !n.disabled && n.tabIndex >= 0 && n.getClientRects().length);
+    const first = list[0], last = list[list.length - 1], now = document.activeElement;
+    const inside = w.contains(now);
+    if (e.shiftKey ? !inside || now === first || !list.includes(now) : !inside || now === last) e.preventDefault(), (e.shiftKey ? last : first)?.focus();
+  });
   burger.addEventListener("click", () => openDrawer("#menuDrawer", burger));
+  // В меню видно, где ты сейчас
+  $$(".menu a").forEach((a) => a.pathname === location.pathname && a.setAttribute("aria-current", "page"));
 
   // Соцсети: пока ссылки нет — честно говорим «скоро» вместо пустой страницы
   const SOCIAL = {
@@ -588,7 +600,9 @@
     cfSlides.forEach((sl, j) => sl.classList.toggle("is-center", j === i));
     // Сцена окрашивается в цвет серии, за карточкой — её название
     $(".hero").style.setProperty("--acc", u.glow || u.accent);
-    $("#cfMark").textContent = (u.mark || u.short || u.name).toUpperCase();
+    const mark = $("#cfMark");
+    mark.textContent = (u.mark || u.short || u.name).toUpperCase();
+    mark.style.setProperty("--len", mark.textContent.length); // размер — по длине: название всегда видно целиком
     $$("#cfDots i").forEach((d, j) => d.classList.toggle("is-on", j === i % N));
     $$("#uniStrip [data-u]").forEach((t) => {
       const on = t.dataset.u === u.id;
@@ -1255,8 +1269,8 @@
   //  Оформление заказа: форма → /api/order → бот присылает заказ в Telegram.
   //  Если сервер недоступен — запасной путь: копируем текст и открываем чат.
   // ---------------------------------------------------------------
-  const om = $("#orderModal");
-  let omOrder = null;
+  const om = $("#orderModal"), omBox = $(".omodal__box", om);
+  let omOrder = null, omFrom = null;  // omFrom — кнопка, с которой открыли форму: туда вернётся фокус
 
   // Сжать фото в браузере перед отправкой (до 1600 px, JPEG)
   function shrinkPhoto(src, crop) {
@@ -1314,14 +1328,16 @@
     if (forVlad && EN) lines.splice(lines.length - 1, 0, `• Сайт: английская версия, цены в ${REGION === "EUR" ? "евро" : "долларах"}`);
     return lines;
   }
-  // Строки заказа «• Ключ: значение» показываем как чек; итог — отдельной строкой внизу
+  // Строки заказа «• Ключ: значение» показываем как чек; итог — отдельной строкой внизу.
+  // В названии серии бывает своё двоеточие («Mushoku Tensei: Jobless Reincarnation»), поэтому строку с ценой делим по последнему
+  const rowOf = (l) => { const t = l.replace(/^•\s*/, ""), m = t.match(/^(.+): (\d+ × .+)$/s); return m ? m.slice(1) : t.split(/:\s(.*)/s); };
   function renderReceipt() {
-    const rows = orderLines(false).slice(1).map((l) => l.replace(/^•\s*/, "").split(/:\s(.*)/s))
+    const rows = orderLines(false).slice(1).map(rowOf)
       .map(([k, v]) => (k === "Доставка" ? [k, v.replace(/ \(.+?\) — /, " — ").replace(", сумму пришлём", "")]
         : k === "Сумма" && delivId ? ["За карточки", v] : [k, v]));
     if (omOrder.photos.length) rows.splice(rows.length - 1, 0, ["Фото", String(omOrder.photos.length)]);
     $("#omLines").innerHTML = rows.map(([k, v], i) =>
-      `<div class="${i === rows.length - 1 ? "is-total" : ""}"><dt>${esc(k)}</dt><dd>${
+      `<div class="${i === rows.length - 1 ? "is-total" : /^\d+ × /.test(v || "") ? "is-item" : ""}"><dt>${esc(k)}</dt><dd>${
         / \+ доставка$/.test(v || "") ? `${esc(v.replace(/ \+ доставка$/, ""))}<small class="omodal__plus">+ доставка</small>` : esc(v ?? "")}</dd></div>`).join("");
     $$("#omDeliv [data-d]").forEach((b) => { b.classList.toggle("is-on", b.dataset.d === delivId); b.setAttribute("aria-checked", b.dataset.d === delivId); });
     const d = DELIV.find((x) => x.id === delivId);
@@ -1359,16 +1375,36 @@
         if (saved.value || saved.contact) $("#omContact").value = saved.value || saved.contact;
       }
     } catch {}
-    $("#omErr").hidden = true;
+    omError("");
     $("#omForm").hidden = false;
     $("#omDone").hidden = true;
     $("#omSubmit").disabled = false;
     $("#omSubmit").textContent = "Отправить заказ";
+    omFrom = document.activeElement;
     om.hidden = false;
     document.body.style.overflow = "hidden";
     track("order_open", { total: orderTotal() });
-    setTimeout(() => ($("#omContact").value ? $("#omSubmit") : $("#omContact")).focus(), 50);
+    // Открываем с начала: сперва состав и сумма. Фокус — на само окно, а не в поле ника:
+    // иначе форма прокручивается вниз, а на телефоне выскакивает клавиатура
+    omBox.scrollTop = 0;
+    omBox.focus({ preventScroll: true });
   }
+  // Ошибка встаёт сразу под тем, что надо исправить, а не внизу формы; общая — над кнопкой
+  function omError(msg, field) {
+    const err = $("#omErr"), box = field && field.closest(".input, .consent");
+    err.textContent = msg;
+    err.hidden = !msg;
+    [$("#omContact"), $("#omConsent")].forEach((f) => {
+      f.classList.toggle("is-bad", f === field);
+      f.setAttribute("aria-invalid", f === field);
+    });
+    if (msg) box ? box.after(err) : $("#omSubmit").before(err);
+    if (field) field.focus();
+    if (msg) err.scrollIntoView({ block: "nearest" }); // Safari показывает только само поле, текст ошибки остаётся под краем
+  }
+  // Начал исправлять — ошибка уходит
+  $("#omContact").addEventListener("input", (e) => e.target.classList.contains("is-bad") && omError(""));
+  $("#omConsent").addEventListener("change", (e) => e.target.classList.contains("is-bad") && omError(""));
 
   // Где написать покупателю: Telegram у него может и не быть
   const CONTACT = {
@@ -1403,34 +1439,27 @@
   function closeOrder() {
     om.hidden = true;
     if (lb.hidden) document.body.style.overflow = "";
+    // Кнопка могла исчезнуть вместе с корзиной или редактором — тогда фокус на корзину в шапке
+    (omFrom && omFrom !== document.body && omFrom.getClientRects().length ? omFrom : lb.hidden ? $("#cartBtn") : $("#lbOrder")).focus({ preventScroll: true });
   }
   $$("[data-oclose]", om).forEach((b) => b.addEventListener("click", closeOrder));
   om.addEventListener("click", (e) => { if (e.target === om) closeOrder(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !om.hidden) closeOrder(); });
+  // Форма открывается и поверх окна карточки: Esc закрывает только её, остальным обработчикам событие не отдаём
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !om.hidden) e.stopImmediatePropagation(), closeOrder(); });
 
   $("#orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("#omName").value.trim(), value = $("#omContact").value.trim(), comment = $("#omComment").value.trim();
-    $("#omContact").classList.toggle("is-bad", !value);
-    $("#omContact").setAttribute("aria-invalid", !value);
-    if (!value) {
-      $("#omErr").textContent = `Укажи, куда тебе написать: ${CONTACT[contactMethod].label.toLowerCase()}.`;
-      $("#omErr").hidden = false;
-      return $("#omContact").focus();
-    }
+    if (!value) return omError(`Укажи, куда тебе написать: ${CONTACT[contactMethod].label.replace(/^./, (ch) => ch.toLowerCase())}.`, $("#omContact"));
     // В заказе сразу видно, куда писать: «Telegram: @nick», «TikTok: @nick»
     const contact = `${CONTACT[contactMethod].name}: ${value}`;
-    if (!$("#omConsent").checked) {
-      $("#omErr").textContent = "Отметь согласие — без него мы не можем принять контакт.";
-      $("#omErr").hidden = false;
-      return $("#omConsent").focus();
-    }
+    if (!$("#omConsent").checked) return omError("Отметь согласие — без него мы не можем принять контакт.", $("#omConsent"));
     try { localStorage.setItem("orderContact", JSON.stringify({ name, method: contactMethod, value })); } catch {}
 
     const btn = $("#omSubmit");
     btn.disabled = true;
     btn.textContent = omOrder.photos.length ? "Отправляем фото…" : "Отправляем…";
-    $("#omErr").hidden = true;
+    omError("");
     try {
       const photos = (await Promise.all(omOrder.photos.map((p, i) => shrinkPhoto(p, omOrder.crops && omOrder.crops[i])))).filter(Boolean);
       // Фото не прочиталось (не картинка / формат не поддерживается браузером) — не отправляем заказ вслепую
@@ -1450,14 +1479,15 @@
       offerPush(data.order, data.pt, data.tg);
       $("#omForm").hidden = true;
       $("#omDone").hidden = false;
+      omBox.scrollTop = 0;
+      $("#omDone h3").focus({ preventScroll: true });
       $("#omComment").value = "";
       omOrder.onSent?.();
     } catch (err) {
       const why = err.name === "AbortError" ? "Сервер долго не отвечает"
         : err instanceof TypeError ? "Нет связи с сервером" : err.message;
       track("order_fail", { why });
-      $("#omErr").textContent = `${why}. Попробуй ещё раз или напиши нам в Telegram — текст заказа скопируем.`;
-      $("#omErr").hidden = false;
+      omError(`${why}. Попробуй ещё раз или напиши нам в Telegram — текст заказа скопируем.`);
       btn.disabled = false;
       btn.textContent = "Отправить заказ";
     }
@@ -1532,15 +1562,13 @@
     return `
       <button type="button" class="col-tile pack ${n ? "" : "col-tile--soon"}" data-col="${u.id}" style="--c:${u.accent}">
         ${peek ? `<img class="pack__card" src="${sm(peek.a)}" alt="" width="400" height="539" loading="lazy">` : ""}
-        <span class="pack__body">
-          <img src="${u.back}" alt="" width="600" height="824" loading="lazy">
-          <span class="col-tile__info">
-            ${n ? "" : `<span class="col-tile__tag">Под заказ</span>`}
-            <b>${esc(u.name)}</b>
-            <span>${n ? plural(n, "карточка", "карточки", "карточек") : "Арты скоро появятся на сайте"}</span>
-          </span>
-        </span>
+        <span class="pack__body"><img src="${u.back}" alt="" width="600" height="824" loading="lazy"></span>
         <span class="pack__top" aria-hidden="true"><img src="${u.back}" alt="" width="600" height="824" loading="lazy"></span>
+        <span class="col-tile__info">
+          ${n ? "" : `<span class="col-tile__tag">Под заказ</span>`}
+          <b>${esc(u.name)}</b>
+          <span>${n ? plural(n, "карточка", "карточки", "карточек") : "Арты скоро появятся на сайте"}</span>
+        </span>
       </button>`;
   }).join("");
 
@@ -1565,8 +1593,8 @@
       item.className = "work";
       item.innerHTML = `
         <div class="flip"></div>
-        <div class="work__meta"><b>${esc(w.c.name)}</b><span>${RARITY[w.rarity]}</span>${cartBtn(workKey(w))}${heartBtn(workKey(w))}</div>
-        <div class="work__buy"><b>${money(CONFIG.prices[w.rarity])}</b><button type="button" class="btn btn--sm">Заказать</button></div>`;
+        <div class="work__meta"><b>${esc(w.c.name)}</b><span>${RARITY[w.rarity]}</span>${heartBtn(workKey(w))}</div>
+        <div class="work__buy"><b>${money(CONFIG.prices[w.rarity])}</b><button type="button" class="btn btn--sm btn--ghost">Заказать</button>${cartBtn(workKey(w))}</div>`;
       gallery.append(item);
       const f = Flip($(".flip", item));
       f.setImages(sm(w.a), sm(w.b));
@@ -1609,6 +1637,7 @@
   const lb = $("#lightbox");
   const lbCard = Flip($("#lightboxCard"), { free: true });
   const lbState = { c: null, rarity: "special", qty: 1 };
+  let lbFrom = null;  // откуда открыли окно: туда вернётся фокус
   const lbPreload = new Map();
 
   // Карточки серии, по которым листается окно товара
@@ -1622,7 +1651,7 @@
     $("#lbUni").textContent = u.short || u.name;
     $("#lbNum").textContent = `№ ${String(i + 1).padStart(3, "0")}`;
     $("#lbStock").textContent = CONFIG.stockLabel || "В наличии";
-    $("#lbTitle").textContent = c.full || c.name;
+    $("#lbTitle").textContent = $(".lightbox__inner", lb).dataset.title = c.full || c.name;
     const rs = rarityOrder(Object.keys(c.variants));
     const seg = $("#lbRarity");
     seg.hidden = rs.length < 2;
@@ -1730,9 +1759,11 @@
     lbCard.reset();
     renderProduct();
     if (lb.hidden && !(history.state && history.state.lb)) history.pushState({ lb: 1 }, "");
+    if (lb.hidden) lbFrom = document.activeElement;
     lb.hidden = false;
     lb.scrollTop = 0;
     document.body.style.overflow = "hidden";
+    $(".lightbox__inner", lb).focus({ preventScroll: true });
     trackCard(w);
     if (tile && tile.dataset.side !== "back") lbFly(tile, start);
     if (!reduceMotion) setTimeout(() => lb.hidden || lbCard.sweep(), 330);
@@ -1742,6 +1773,7 @@
     lbFlight?.cancel();
     if (lb.hidden) return;
     lb.hidden = true; document.body.style.overflow = ""; Sound.stop();
+    lbFrom?.focus?.({ preventScroll: true });
     if (!fromHistory && history.state && history.state.lb) lbClosing = true, history.back();
     if (fromHistory) window.__armLeave?.();  // закрыли окно карточки «Назадом» — корзину могли пополнить
   }
@@ -1824,6 +1856,8 @@
     });
   }
   function bump(el, n) {
+    const btn = el.closest("button"), name = btn.id === "cartBtn" ? "Корзина" : "Избранное";
+    btn.setAttribute("aria-label", n ? `${name}, ${plural(n, "карточка", "карточки", "карточек")}` : name);
     el.textContent = n;
     el.hidden = !n;
     el.classList.remove("is-bump");
@@ -1863,8 +1897,9 @@
     renderCart();
   }
 
-  const emptyState = (text) => `
-    <div class="dempty"><p>${text}</p><a href="catalog" class="btn btn--ghost btn--full">Открыть каталог</a></div>`;
+  // Пустая панель: место под карточку со значком той кнопки, которой её открыли
+  const emptyState = (btn, title, text) => `
+    <div class="dempty"><span class="dempty__slot">${$(`${btn} .ico`).outerHTML}</span><b>${title}</b><p>${text}</p><a href="catalog" class="btn">Открыть каталог</a></div>`;
   const itemHead = (w) => `
     <button type="button" class="ditem__img" data-open="${workKey(w)}" ${thumbOf(w)} aria-label="Открыть ${esc(w.c.name)}"></button>
     <div class="ditem__info"><b>${esc(w.c.name)}</b><span>${esc(uni(w.c.universe).name)}, ${RARITY[w.rarity].toLowerCase()}</span>`;
@@ -1876,7 +1911,7 @@
           return `<div class="ditem">${itemHead(w)}<em>${money(CONFIG.prices[w.rarity])}</em></div>
             <div class="ditem__act"><button type="button" class="btn btn--sm" data-tocart="${k}">В корзину</button>${heartBtn(k)}</div></div>`;
         }).join("")
-      : emptyState("Нажми на сердечко у карточки — она сохранится здесь.");
+      : emptyState("#favBtn", "В избранном пока пусто", "Нажми на сердечко у карточки&nbsp;— она сохранится здесь.");
     syncHearts();
   }
 
@@ -1900,7 +1935,7 @@
               <button type="button" class="icon-btn icon-btn--sm" data-cdel="${k}" aria-label="Убрать ${esc(w.c.name)}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div></div>`;
         }).join("")
-      : emptyState("Корзина пуста. Добавь карточки из каталога — оформим всё одним заказом.");
+      : emptyState("#cartBtn", "Корзина пуста", "Добавь карточки из каталога&nbsp;— оформим всё одним заказом.");
     const sum = cartSum();
     $("#cartTotal").textContent = money(sum.total);
     $("#cartPromo").hidden = !CONFIG.promo41 || !sum.count;
@@ -1951,7 +1986,7 @@
     leave.hidden = false;
     document.body.style.overflow = "hidden";
     track("leave", { act: "shown", by: byBack ? "back" : "exit", total: money(cartSum().total) });
-    setTimeout(() => leave.querySelector("[data-leave=yes]").focus(), 50);
+    setTimeout(() => leave.querySelector(".leave__box").focus(), 50);
     return true;
   }
   leave?.addEventListener("click", (e) => {
@@ -2142,7 +2177,7 @@
     const one = fresh.map((w) => `
       <a class="newc" href="catalog/${w.c.universe}?card=${workKey(w)}">
         <span class="newc__img"><img src="${sm(w.a)}" alt="" width="400" height="539"></span>
-        <b>${esc(w.c.name)} <em>Новинка</em></b><span>${esc(uni(w.c.universe).short || uni(w.c.universe).name)}, ${money(CONFIG.prices[w.rarity])}</span>
+        <b>${esc(w.c.name)} <em>Новинка</em></b><span class="newc__sub"><span>${esc(uni(w.c.universe).short || uni(w.c.universe).name)}</span><strong>${money(CONFIG.prices[w.rarity])}</strong></span>
       </a>`).join("");
     // Бегущая строка: список дважды подряд, лента сдвигается на половину и начинается заново
     // картинки ленты грузим сразу — иначе при подгрузке строка «прыгает»
@@ -2204,7 +2239,7 @@
       return { n, discount: units.slice(0, n).reduce((a, v) => a + v, 0) };
     };
     $("#promos").innerHTML = CONFIG.promos.map((p) => `
-      <div class="promo"><span class="promo__tag">${esc(p.tag || "Акция")}</span><h3>${esc(p.title)}</h3><p>${esc(p.text || "")}</p>
+      <div class="promo${p.action === "buycollection" ? " promo--sets" : ""}"><span class="promo__tag">${esc(p.tag || "Акция")}</span><h3>${esc(p.title)}</h3><p>${esc(p.text || "")}</p>
         ${p.action === "buycollection" ? `<div class="promo__cols">${colSets.map((x) => `
             <button type="button" class="promo__col" data-buycol="${x.u.id}">
               <img src="${x.u.icon}" alt="" width="40" height="40" loading="lazy">
@@ -2335,15 +2370,24 @@
       });
       $("#rvRate").addEventListener("click", (e) => {
         const b = e.target.closest("[data-r]");
-        if (b) rating = +b.dataset.r, paint(rating);
+        if (b) rating = +b.dataset.r, paint(rating), err("");
       });
       $("#rvRate").addEventListener("mouseover", (e) => { const b = e.target.closest("[data-r]"); if (b) paint(+b.dataset.r); });
       $("#rvRate").addEventListener("mouseleave", () => paint(rating));
+      // Ошибка встаёт под своё поле и уходит, как только его начали исправлять
       const err = (msg, el) => {
-        $("#rvErr").textContent = msg;
-        $("#rvErr").hidden = !msg;
+        const p = $("#rvErr"), box = el && el.closest(".input");
+        p.textContent = msg;
+        p.hidden = !msg;
+        [$("#rvName"), $("#rvText")].forEach((f) => {
+          f.classList.toggle("is-bad", f === el);
+          f.setAttribute("aria-invalid", f === el);
+        });
+        if (msg) box ? box.after(p) : $("#rvSubmit").before(p);
         if (el) el.focus();
+        if (msg) p.scrollIntoView({ block: "nearest" });
       };
+      $("#rvForm").addEventListener("input", (e) => e.target.classList.contains("is-bad") && err(""));
       $("#rvForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = $("#rvName").value.trim(), text = $("#rvText").value.trim();
@@ -2385,6 +2429,7 @@
           $("#rvDoneText").textContent = d.status === "pending"
             ? "Он появится на сайте после проверки — обычно в течение дня."
             : "Он уже на сайте — смотри ниже.";
+          $("#rvDone").focus(); // форма исчезла — показываем «Спасибо», а не случайное место списка
           loadReviews(true);
         } catch (ex) {
           err(ex instanceof TypeError ? "Нет связи с сервером" : ex.message);

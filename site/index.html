@@ -19,10 +19,10 @@
   <section class="hero" aria-labelledby="heroTitle">
     <div class="wrap">
       <h1 class="hero__title" id="heroTitle"><span>Коллекционные карточки</span></h1>
-      <!-- Огромное контурное название текущей серии за карточками, как на аниме-постере -->
-      <div class="hero__mark" id="cfMark" aria-hidden="true"></div>
       <div class="cf" id="cf">
         <div class="cf__track" id="cfTrack" tabindex="0" aria-roledescription="карусель" aria-label="Коллекции: листай влево и вправо"></div>
+        <!-- Контурное название текущей серии на «полу» под карточками, как на аниме-постере -->
+        <div class="hero__mark" id="cfMark" aria-hidden="true"></div>
       </div>
       <div class="cf__dots" id="cfDots" aria-hidden="true"></div>
       <div class="unis-wrap">
@@ -30,7 +30,7 @@
         <button type="button" class="unis__next" id="uniNext" aria-label="Ещё коллекции"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <!-- Своя карточка: по фото или любой персонаж — ведёт в конструктор -->
-      <a href="builder?preset=photo" class="btn hero__custom"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Создать свою индивидуальную карточку</a>
+      <a href="builder?preset=photo" class="btn hero__custom"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg><span class="hero__full">Создать свою индивидуальную карточку</span><span class="hero__short">Создать свою карточку</span></a>
     </div>
   </section>
 

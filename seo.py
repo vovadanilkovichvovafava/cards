@@ -81,8 +81,9 @@ def _cards(uid, extra_cards):
     out = [c for c in d["chars"] if c["universe"] == uid]
     for c in extra_cards:
         if c.get("universe") == uid:
+            about = c.get("about") or ""
             out.append({"key": f"db{c['id']}:{c['rarity']}", "universe": uid, "name": c["name"], "full": c["name"],
-                        "about": c.get("about") or "", "rarity": c["rarity"], "img": f"assets/cards/db/{c['id']}-a.jpg"})
+                        "about": about if re.search(r"\w", about) else "", "rarity": c["rarity"], "img": f"assets/cards/db/{c['id']}-a.jpg"})
     return out
 
 

@@ -171,7 +171,7 @@
     // Окно карточки
     "Предыдущая карточка": "Previous card", "Следующая карточка": "Next card", "В корзину": "Add to cart",
     "В избранное": "Add to favorites", "Убрать из избранного": "Remove from favorites",
-    "В подарок или настроить": "As a gift or customize", "О персонаже": "About the character",
+    "Настроить": "Customize", "О персонаже": "About the character",
     "Другие коллекции": "Other collections", "Смотреть все →": "See all →", "за 1 штуку": "per card",
     // Избранное и корзина
     "Открыть каталог": "Open catalog", "Нажми на сердечко у карточки — она сохранится здесь.": "Tap the heart on a card — it will be saved here.",

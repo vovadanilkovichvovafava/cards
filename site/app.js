@@ -1666,15 +1666,15 @@
       $(sel).hidden = !many;
       if (many) $(`${sel} img`).src = sm(at(k).a);
     });
-    // Уменьшенная копия обычно уже есть на странице — карточка видна сразу. Большие кадры подставляем, когда докачаются,
-    // и только потом грузим соседние: стрелка листает без ожидания, а открытая карточка не стоит с ними в очереди
-    const big = (src) => lbPreload.get(src) || lbPreload.set(src, Object.assign(new Image(), { src })).get(src);
-    const frames = [a, b].map(big), isNow = () => lbState.c === c && lbState.rarity === rarity;
+    // Уменьшенная копия обычно уже есть на странице — карточка видна сразу. Потом качаются её большие кадры и только после
+    // них соседние: стрелка листает без ожидания, а открытая карточка не стоит с ними в очереди
+    const img = (src) => lbPreload.get(src) || lbPreload.set(src, Object.assign(new Image(), { src })).get(src);
+    const load = (...list) => Promise.all(list.map((src) => img(src).decode())).catch(() => {});
+    const has = (x) => x?.complete && x.naturalWidth, isNow = () => lbState.c === c && lbState.rarity === rarity;
+    const sharp = () => isNow() && has(lbPreload.get(a)) && has(lbPreload.get(b)) && lbCard.setImages(a, b);
     lbCard.setImages(sm(a), sm(b), false);
-    if (frames.every((x) => x.complete && x.naturalWidth)) lbCard.setImages(a, b);
-    Promise.all(frames.map((x) => x.decode())).then(() => isNow() && lbCard.setImages(a, b)).catch(() => {}).then(() => {
-      if (many && isNow()) [at(1), at(-1)].forEach((w) => (big(w.a), big(w.b))), [at(2), at(-2)].forEach((w) => big(sm(w.a)));
-    });
+    sharp();
+    load(sm(a), sm(b)).then(() => load(a, b)).then(sharp).then(() => many && isNow() && load(at(1).a, at(1).b, at(-1).a, at(-1).b, sm(at(2).a), sm(at(-2).a)));
     $$(".lb-arrow").forEach((x) => (x.hidden = !many));
     const from = Math.max(0, Math.min(i - 5, list.length - 12));
     $("#lbDots").innerHTML = many ? list.slice(from, from + 12).map((_, j) => `<i class="${from + j === i ? "is-on" : ""}"></i>`).join("") : "";
@@ -1735,7 +1735,7 @@
   });
 
   // Карточка вылетает из плитки в окно: летит копия плитки, настоящая ждёт на своём месте
-  let lbFlight = null;
+  let lbLand = null;  // закончить полёт сейчас: окно закрыли или открыли другую карточку
   function lbFly(tile, start) {
     const card = $("#lightboxCard"), to = card.getBoundingClientRect(), copy = tile.cloneNode(true), box = document.createElement("div");
     $$("img", copy).forEach((x) => (x.loading = "eager"));
@@ -1743,17 +1743,23 @@
     box.className = "lb-stage lb-fly";
     box.append(copy);
     document.body.append(box);
-    lbFlight = moveFrom(copy, start);
-    if (!lbFlight) return box.remove();
+    const fly = moveFrom(copy, start);
+    if (!fly) return box.remove();
     // Плитка под курсором наклонена — по дороге выравнивается под карточку в окне
     animate($(".flip__tilt", copy), [{}, { transform: $(".flip__tilt", card).style.transform }]);
     animate($(".frame-b", copy), [{}, { opacity: card.style.getPropertyValue("--mix") }]);
     tile.style.visibility = card.style.visibility = "hidden";
-    const land = (last) => { tile.style.visibility = card.style.visibility = ""; lbFlight = null; last(() => last(() => box.remove())); };
-    lbFlight.finished.then(() => land(requestAnimationFrame), () => land((f) => f()));
+    const land = lbLand = (wait = (f) => f()) => {
+      if (lbLand !== land) return;
+      lbLand = null;
+      tile.style.visibility = card.style.visibility = "";
+      wait(() => wait(() => box.remove()));  // долетела сама: копию убираем, когда настоящая уже нарисована
+    };
+    fly.onfinish = () => land(requestAnimationFrame);
   }
   // tile — плитка, из которой открыли (из поиска, избранного и по ссылке — без неё)
   function openProduct(i, tile) {
+    lbLand?.();
     const w = WORKS[i], start = tile?.getBoundingClientRect();
     Object.assign(lbState, { c: w.c, rarity: w.rarity, qty: 1 });
     lbCard.reset();
@@ -1770,7 +1776,7 @@
     Sound.card(w.c.quote);
   }
   function closeLightbox(fromHistory) {
-    lbFlight?.cancel();
+    lbLand?.();
     if (lb.hidden) return;
     lb.hidden = true; document.body.style.overflow = ""; Sound.stop();
     lbFrom?.focus?.({ preventScroll: true });

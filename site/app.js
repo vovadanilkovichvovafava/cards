@@ -1629,7 +1629,7 @@
     $("#lbUni").textContent = u.short || u.name;
     $("#lbNum").textContent = `№ ${String(i + 1).padStart(3, "0")}`;
     $("#lbStock").textContent = CONFIG.stockLabel || "В наличии";
-    $("#lbTitle").textContent = c.full || c.name;
+    $("#lbTitle").textContent = $(".lightbox__inner", lb).dataset.title = c.full || c.name;
     const rs = rarityOrder(Object.keys(c.variants));
     $("#lbRarity").hidden = rs.length < 2;
     $("#lbRarity").innerHTML = rs.map((r) => `<button type="button" data-r="${r}" class="${r === rarity ? "is-on" : ""}">${RARITY[r]}</button>`).join("");

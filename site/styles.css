@@ -2852,9 +2852,13 @@ html[lang="en"] .seo-about { display: none; }
 }
 @media (max-width: 360px) { .dpick button { padding-inline: var(--s-2) var(--s-1); } }
 
-/* ---- Окно карточки: крестик в углу панели, верхняя строка не ломается, кнопки в ряд одного роста */
-.lightbox__inner > .lightbox__close { top: var(--s-3); right: var(--s-3); }
-.lb-top { flex-wrap: nowrap; justify-content: space-between; gap: var(--s-2); min-height: var(--h-s); margin-block: calc(-1 * var(--s-1)); padding-right: calc(var(--h-s) + var(--s-2)); }
+/* ---- Окно карточки: верхняя строка не ломается, кнопки в ряд одного роста */
+/* Крестик не уезжает при прокрутке: на компьютере стоит справа от панели, на телефоне — на своей полосе (ниже, в @media) */
+.lightbox__inner { max-width: calc(100% - 2 * var(--h-m)); }
+.lb-stage { grid-area: 1 / 1; }
+.lb-col { grid-area: 1 / 2; }
+.lightbox:has(.lightbox__meta) .lightbox__inner > .lightbox__close { position: sticky; grid-area: 1 / 1 / -1 / -1; place-self: start end; top: var(--s-5); right: auto; margin-right: calc(-1 * (var(--h-s) + var(--s-3))); z-index: 6; }
+.lb-top { flex-wrap: nowrap; justify-content: space-between; gap: var(--s-2); }
 .lb-top .lb-uni { font-size: var(--fs-xs); }
 .lb-stock { display: inline-flex; align-items: center; gap: var(--s-2); flex: none; margin: 0; padding: 0; border: 0; font: 600 var(--fs-xs) var(--body); white-space: nowrap; }
 .lb-stock::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -2875,8 +2879,13 @@ html[lang="en"] .seo-about { display: none; }
 .lb-about, .lb-others, .lightbox__meta { padding: var(--s-4); border-radius: var(--r-l); }
 
 @media (max-width: 860px) {
-  .lightbox__inner > .lightbox__close, .lightbox:has(.lightbox__meta) .lightbox__close { top: calc(var(--s-2) + env(safe-area-inset-top)); }
-  .lb-top { min-height: 0; margin-block: 0; padding-right: 0; }
+  .lightbox__inner { max-width: none; grid-template-rows: auto auto; }
+  .lb-col { grid-area: 2 / 1; }
+  .lightbox:has(.lightbox__meta) .lightbox__inner > .lightbox__close { --top: calc(var(--s-2) + env(safe-area-inset-top)); top: var(--top); margin: var(--top) 0 0; }
+  .lightbox:has(.lightbox__meta) { background: var(--bg); }
+  /* Полоса с именем под крестиком: лежит за сценой с карточкой и показывается, когда сцена уехала вверх */
+  .lb-stage { z-index: 5; background-color: var(--bg); }
+  .lightbox__inner::before { content: attr(data-title); content: attr(data-title) / ""; --bar: calc(var(--h-l) + env(safe-area-inset-top)); grid-area: 2 / 1; position: sticky; top: 0; z-index: 4; box-sizing: border-box; height: var(--bar); margin: calc(-1 * var(--bar) - 12px) -12px 0; padding: env(safe-area-inset-top) 60px 0 var(--s-5); overflow: hidden; background: var(--bg); box-shadow: inset 0 -1px 0 var(--line); font: 600 var(--fd-m)/var(--h-l) var(--display); white-space: nowrap; text-overflow: ellipsis; }
   .lb-buy .qty button { width: 42px; height: 42px; }
   .lb-buy .qty output { line-height: 42px; }
   .lb-col { width: 100%; max-width: 520px; justify-self: center; }

@@ -2328,7 +2328,7 @@ h1.h2 { margin: 0; }
 .contacts li span { color: var(--grey); font-size: 13px; }
 .contacts li a { font-weight: 600; overflow-wrap: anywhere; text-align: right; text-decoration: none; }
 .consent a { color: var(--text); text-decoration: underline; }
-.legal h1.h2 { overflow-wrap: anywhere; hyphens: auto; }
+.legal h1.h2 { overflow-wrap: anywhere; }
 /* Акция 2+1 в конструкторе */
 .gift21 { margin: 0 0 4px; padding: 16px; border-radius: 10px; background: rgba(216, 17, 47, .12); box-shadow: 0 0 0 1px rgba(216, 17, 47, .35); }
 .gift21__title { margin: 0 0 6px; font-size: 14px; color: var(--grey); }

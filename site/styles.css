@@ -2753,6 +2753,51 @@ html[lang="en"] .seo-about { display: none; }
 /* ---- Окна: открывшись, окно само берёт фокус — рамка вокруг всего окна при этом не нужна */
 .lightbox__inner:focus, .omodal__box:focus, .omodal__done h3:focus { outline: none; }
 
+/* ---- Кнопки, поля, переключатели: две высоты (44 и 36), одно скругление.
+   Сплошной красный — у главной кнопки и у переключателя; выбор из многих — красная рамка и лёгкая подкраска */
+:focus-visible { outline-width: 2px; outline-offset: 2px; }
+.btn { min-height: var(--h-m); padding: var(--s-2) var(--s-4); border-radius: var(--r-m); line-height: 1.25; }
+.btn:hover { background: var(--hot); }
+.btn--ghost:hover { background: rgba(216, 17, 47, .1); }
+.btn--sm { min-height: var(--h-s); padding: var(--s-1) var(--s-3); font-size: var(--fd-xs); }
+
+.seg { flex-wrap: nowrap; gap: var(--s-1); padding: var(--s-1); border-radius: var(--r-m); background: var(--well); overflow: visible; }
+.seg button { position: relative; min-width: 0; min-height: calc(var(--h-m) - 10px); padding: var(--s-1) var(--s-2); border-radius: var(--r-s); background: none; font-size: var(--fd-xs); line-height: 1.2; }
+.seg button + button { border-left: 0; }
+.seg button:disabled { background: none; color: rgba(143, 134, 137, .5); }
+
+.chip { min-height: var(--h-s); padding: 3px 14px 3px 3px; border-radius: var(--r-pill); font: 600 var(--fs-s)/1.2 var(--body); }
+.chip:hover { border-color: rgba(255, 255, 255, .3); }
+.chip.is-on, .cpick button.is-on, .dpick button.is-on { border-color: var(--red); background: rgba(216, 17, 47, .18); color: var(--text); box-shadow: none; }
+
+.qty { border-radius: var(--r-m); background: var(--well); }
+.qty button { width: 42px; height: 42px; background: none; color: var(--grey); line-height: 1; }
+.qty button:hover { color: var(--text); }
+.qty output { min-width: 32px; background: none; border-inline: 0; font-size: var(--fd-m); line-height: 42px; }
+.qty.qty--sm button { width: 34px; height: 34px; }
+.qty.qty--sm output { min-width: 28px; font-size: var(--fd-s); line-height: 34px; }
+
+.tool { min-height: var(--h-s); padding: var(--s-1) var(--s-3); border-radius: var(--r-m); font-size: var(--fd-xs); line-height: 1.2; justify-content: center; }
+.tool:hover { border-color: rgba(255, 255, 255, .3); }
+
+.input { gap: var(--s-2); margin-top: var(--s-4); }
+.input span, .input__label { font-size: var(--fs-s); font-weight: 600; }
+.input__label { margin: var(--s-4) 0 var(--s-2); }
+.input input, .input textarea, .input select { min-height: var(--h-m); padding: 9px 14px; border-radius: var(--r-m); line-height: 1.4; transition: border-color var(--t-1), box-shadow var(--t-1); }
+.input input::placeholder, .input textarea::placeholder { color: var(--grey); opacity: .85; }
+.input input:hover, .input textarea:hover, .input select:hover { border-color: rgba(255, 255, 255, .2); }
+.input input:focus, .input textarea:focus, .input select:focus, .input input.is-bad { outline: none; border-color: var(--hot); box-shadow: 0 0 0 3px rgba(216, 17, 47, .22); }
+
+/* Палец: сама кнопка 36, а зона нажатия — 44 */
+@media (pointer: coarse) {
+  .chip { min-height: calc(var(--h-s) + var(--s-1)); }
+  .btn--sm, .tool, .icon-btn, .heart { position: relative; }
+  .btn--sm::before, .tool::before, .icon-btn::before, .heart::before, .lightbox__close::before, .seg button::before { content: ""; position: absolute; inset: calc((var(--h-s) - var(--h-m)) / 2); }
+  .seg button::before { inset-inline: 0; }
+}
+/* 320 px: в Unbounded «Персонаж аниме» и «Я / друг по фото» рядом не помещаются */
+@media (max-width: 360px) { .seg button { padding-inline: 2px; font: 600 var(--fs-xs)/1.2 var(--body); } }
+
 /* <<< UI <<< */
 
 

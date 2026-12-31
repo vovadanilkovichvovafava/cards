@@ -1787,9 +1787,12 @@
   // Кнопка «Назад» в браузере/на Android закрывает окно, а не уводит со страницы
   addEventListener("popstate", (e) => {
     if (lb.hidden) return;
-    closeLightbox(true);
+    // Поверх карточки открыта форма заказа — закрываем только её, а запись в истории для карточки ставим заново
+    const top = om.hidden ? lb : om;
+    if (top === om) history.pushState({ lb: 1 }, ""), closeOrder();
+    else closeLightbox(true);
     // Жест «Назад» сам смахивает экран: окно под ним убираем сразу, а не гасим вторым разом
-    if (e.hasUAVisualTransition !== false) lb.getAnimations?.({ subtree: true }).forEach((a) => a.transitionProperty && a.finish());
+    if (e.hasUAVisualTransition !== false) top.getAnimations?.({ subtree: true }).forEach((a) => a.transitionProperty && a.finish());
   });
 
   $("#lbRarity").addEventListener("click", (e) => {

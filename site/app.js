@@ -2026,9 +2026,12 @@
   const armBack = () => {
     if (cart.length && !leaveAsked() && !(history.state && (history.state.leave || history.state.lb))) history.pushState({ leave: 1 }, "");
   };
+  let lastHash = location.hash;
   addEventListener("popstate", () => {
+    const inPage = lastHash !== location.hash;  // ссылка внутри страницы («Оставить отзыв») — это не уход с сайта
+    lastHash = location.hash;
     if (lbClosing) return void ((lbClosing = false), armBack());
-    if (history.state && history.state.leave) return;
+    if (inPage || (history.state && history.state.leave)) return;
     if (lb.hidden && !leaveAsked() && cart.length) askLeave(true);
   });
   armBack();
@@ -2397,7 +2400,8 @@
         });
         if (msg) box ? box.after(p) : $("#rvSubmit").before(p);
         if (el) el.focus();
-        if (msg) p.scrollIntoView({ block: "nearest" });
+        // Видны и текст ошибки, и само поле. Сразу, а не плавно: иначе вторая прокрутка отменяет первую
+        if (msg) [p, box].forEach((n) => n?.scrollIntoView({ block: "nearest", behavior: "instant" }));
       };
       $("#rvForm").addEventListener("input", (e) => e.target.classList.contains("is-bad") && err(""));
       $("#rvForm").addEventListener("submit", async (e) => {
@@ -2441,7 +2445,9 @@
           $("#rvDoneText").textContent = d.status === "pending"
             ? "Он появится на сайте после проверки — обычно в течение дня."
             : "Он уже на сайте — смотри ниже.";
-          $("#rvDone").focus(); // форма исчезла — показываем «Спасибо», а не случайное место списка
+          // «Спасибо» читает и программа для незрячих. Прокрутка сразу, а не плавно: следом перерисуется список и оборвёт её
+          $("#rvDone").focus({ preventScroll: true });
+          $("#rvDone").scrollIntoView({ block: "nearest", behavior: "instant" });
           loadReviews(true);
         } catch (ex) {
           err(ex instanceof TypeError ? "Нет связи с сервером" : ex.message);

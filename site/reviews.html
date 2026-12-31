@@ -20,8 +20,8 @@
       <div class="rv-sum" id="rvSum"></div>
 
       <!-- Новый отзыв: сразу виден на сайте, Владу приходит уведомление в Telegram -->
-      <form class="rv-form" id="rvForm" novalidate>
-        <h2 class="rv-form__title">Оставить отзыв</h2>
+      <form class="rv-form" id="rvForm" tabindex="-1" aria-labelledby="rvFormTitle" novalidate>
+        <h2 class="rv-form__title" id="rvFormTitle">Оставить отзыв</h2>
         <div class="input">
           <span id="rvRateLabel">Оценка *</span>
           <div class="rv-rate" id="rvRate" role="radiogroup" aria-labelledby="rvRateLabel">
@@ -56,6 +56,9 @@
         <b>Спасибо за отзыв!</b>
         <span id="rvDoneText">Он уже на сайте — смотри ниже.</span>
       </div>
+      <!-- Телефон: форма свёрнута, её открывает эта ссылка (или такая же на главной) через :target, без скриптов.
+           Стоит после формы, чтобы стили могли убрать кнопку, когда форма открыта -->
+      <a href="reviews#rvForm" class="btn btn--ghost btn--full rv-open">Оставить отзыв</a>
 
       <div class="rv-list" id="rvList" aria-live="polite"></div>
       <button type="button" class="btn btn--ghost btn--full rv-more" id="rvMore" hidden>Показать ещё</button>

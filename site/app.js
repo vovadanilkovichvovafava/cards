@@ -73,6 +73,18 @@
   // Уменьшенная копия карточки (400 px) — для сеток и миниатюр
   const sm = (src) => src.replace("assets/cards/", "assets/cards/sm/");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Движение из скрипта: время и кривые — из общей шкалы (:root в styles.css). frames — откуда ехать: [кадр, {}],
+  // пустой последний кадр значит «обычный вид элемента». При «меньше движения» ничего не двигаем
+  const scale = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const animate = (el, frames, time = "--t-2", ease = "--ease") =>
+    reduceMotion || !el?.animate ? null : el.animate(frames, { duration: parseFloat(scale(time)) * 1000, easing: scale(ease) });
+  // Едет с чужого места (r — прямоугольник на экране) на своё
+  function moveFrom(el, r, frame) {
+    if (reduceMotion || !el.animate) return null;
+    el.getAnimations().forEach((a) => a.cancel());
+    const to = el.getBoundingClientRect();
+    return animate(el, [{ translate: `${r.x + r.width / 2 - to.x - to.width / 2}px ${r.y + r.height / 2 - to.y - to.height / 2}px`, scale: r.height / to.height, ...frame }, {}]);
+  }
   // Какая это страница сайта (body data-page): index, catalog, collection, builder, how, about, contacts, privacy, offer
   const PAGE = document.body.dataset.page || "index";
   // Переключатель языка RU | EN: выбор запоминается и важнее языка браузера
@@ -1553,10 +1565,10 @@
       f.setImages(sm(w.a), sm(w.b));
       f.setBack(u.back);
       // Клик по карточке (не вращение) или по кнопке — окно товара
-      $(".flip", item).addEventListener("click", () => openProduct(i));
-      $(".work__meta", item).addEventListener("click", (e) => !e.target.closest("[data-fav], [data-quick]") && openProduct(i));
+      $(".flip", item).addEventListener("click", () => openProduct(i, f.el));
+      $(".work__meta", item).addEventListener("click", (e) => !e.target.closest("[data-fav], [data-quick]") && openProduct(i, f.el));
       $(".tocart", item).addEventListener("click", () => addToCart(workKey(w)));
-      $(".btn", item).addEventListener("click", () => openProduct(i));
+      $(".btn", item).addEventListener("click", () => openProduct(i, f.el));
       return f;
     });
 
@@ -1597,21 +1609,19 @@
   const lbIndex = () => lbSeries().findIndex((w) => w.c === lbState.c && w.rarity === lbState.rarity);
 
   function renderProduct() {
-    const { c, rarity, qty } = lbState;
+    const { c, rarity } = lbState;
     const [a, b] = c.variants[rarity];
     const u = uni(c.universe), list = lbSeries(), i = Math.max(0, lbIndex());
-    lbCard.setImages(a, b);
-    lbCard.setBack(u.back);
     $("#lbUni").textContent = u.short || u.name;
     $("#lbNum").textContent = `№ ${String(i + 1).padStart(3, "0")}`;
     $("#lbStock").textContent = CONFIG.stockLabel || "В наличии";
     $("#lbTitle").textContent = c.full || c.name;
     const rs = rarityOrder(Object.keys(c.variants));
-    $("#lbRarity").hidden = rs.length < 2;
-    $("#lbRarity").innerHTML = rs.map((r) => `<button type="button" data-r="${r}" class="${r === rarity ? "is-on" : ""}">${RARITY[r]}</button>`).join("");
-    $("#lbQty").textContent = qty;
-    $("#lbUnit").textContent = qty > 1 ? `${money(CONFIG.prices[rarity])} за штуку` : "за 1 штуку";
-    $("#lbTotal").textContent = money(promo41(CONFIG.prices[rarity], qty).total);
+    const seg = $("#lbRarity");
+    seg.hidden = rs.length < 2;
+    if (seg.dataset.set !== rs.join()) seg.dataset.set = rs.join(), seg.innerHTML = rs.map((r) => `<button type="button" data-r="${r}">${RARITY[r]}</button>`).join("");
+    $$("button", seg).forEach((x) => x.classList.toggle("is-on", x.dataset.r === rarity));
+    renderQty();
     $("#lbFav").dataset.fav = `${c.id}:${rarity}`;
     // Соседние карточки серии по бокам
     const at = (k) => list[(i + k + list.length) % list.length];
@@ -1620,8 +1630,15 @@
       $(sel).hidden = !many;
       if (many) $(`${sel} img`).src = sm(at(k).a);
     });
-    // Соседние кадры грузим заранее — стрелка листает сразу, без ожидания картинки
-    if (many) [at(-1), at(1)].forEach((w) => [w.a, w.b].forEach((src) => { if (!lbPreload.has(src)) lbPreload.set(src, Object.assign(new Image(), { src })); }));
+    // Уменьшенная копия обычно уже есть на странице — карточка видна сразу. Большие кадры подставляем, когда докачаются,
+    // и только потом грузим соседние: стрелка листает без ожидания, а открытая карточка не стоит с ними в очереди
+    const big = (src) => lbPreload.get(src) || lbPreload.set(src, Object.assign(new Image(), { src })).get(src);
+    const frames = [a, b].map(big), isNow = () => lbState.c === c && lbState.rarity === rarity;
+    lbCard.setImages(sm(a), sm(b), false);
+    if (frames.every((x) => x.complete && x.naturalWidth)) lbCard.setImages(a, b);
+    Promise.all(frames.map((x) => x.decode())).then(() => isNow() && lbCard.setImages(a, b)).catch(() => {}).then(() => {
+      if (many && isNow()) [at(1), at(-1)].forEach((w) => (big(w.a), big(w.b))), [at(2), at(-2)].forEach((w) => big(sm(w.a)));
+    });
     $$(".lb-arrow").forEach((x) => (x.hidden = !many));
     const from = Math.max(0, Math.min(i - 5, list.length - 12));
     $("#lbDots").innerHTML = many ? list.slice(from, from + 12).map((_, j) => `<i class="${from + j === i ? "is-on" : ""}"></i>`).join("") : "";
@@ -1631,22 +1648,45 @@
       $("#lbAboutText").textContent = c.about;
       $("#lbAboutImg").src = sm(b || a);
     }
-    // Другие коллекции
-    $("#lbOthers").innerHTML = UNIVERSES.filter((x) => x.id !== c.universe).map((x) => {
-      const n = WORKS.filter((w) => w.c.universe === x.id).length;
-      return `<a class="lb-oth" href="catalog/${x.id}"><img src="${x.icon}" alt="" loading="lazy"><b>${esc(x.short || x.name)}</b><span>${n ? plural(n, "карточка", "карточки", "карточек") : "под заказ"}</span></a>`;
-    }).join("");
+    // Рубашка и «Другие коллекции» меняются только вместе с серией
+    if ($("#lbOthers").dataset.uni !== c.universe) {
+      $("#lbOthers").dataset.uni = c.universe;
+      lbCard.setBack(u.back);
+      $("#lbOthers").innerHTML = UNIVERSES.filter((x) => x.id !== c.universe).map((x) => {
+        const n = WORKS.filter((w) => w.c.universe === x.id).length;
+        return `<a class="lb-oth" href="catalog/${x.id}"><img src="${x.icon}" alt="" loading="lazy" fetchpriority="low"><b>${esc(x.short || x.name)}</b><span>${n ? plural(n, "карточка", "карточки", "карточек") : "под заказ"}</span></a>`;
+      }).join("");
+    }
     syncHearts();
+  }
+  function renderQty() {
+    const { rarity, qty } = lbState;
+    $("#lbQty").textContent = qty;
+    $("#lbUnit").textContent = qty > 1 ? `${money(CONFIG.prices[rarity])} за штуку` : "за 1 штуку";
+    $("#lbTotal").textContent = money(promo41(CONFIG.prices[rarity], qty).total);
   }
 
   const trackCard = (w) => track("card_open", { id: w.c.id, name: w.c.full || w.c.name, uni: uni(w.c.universe)?.name || w.c.universe, r: w.rarity });
-  function lbGo(k) {
-    const list = lbSeries(), w = list[(Math.max(0, lbIndex()) + k + list.length) % list.length];
-    trackCard(w);
-    Object.assign(lbState, { c: w.c, rarity: w.rarity, qty: 1 });
+  // Другая карточка серии: едет в центр с той стороны, куда листают (dir), прежняя уезжает на другой бок.
+  // Места берём с экрана до перерисовки: при быстрых нажатиях подряд движение продолжается, а не начинается заново
+  function lbShow(next, dir) {
+    const card = $("#lightboxCard"), sides = { "-1": $("#lbPrevCard"), 1: $("#lbNextCard") }, turn = (deg) => `perspective(600px) rotateY(${deg}deg)`;
+    const came = sides[dir].getBoundingClientRect(), was = card.getBoundingClientRect();
+    Object.assign(lbState, next);
     lbCard.reset();
     renderProduct();
-    lbCard.sweep(1200);
+    moveFrom(card, came, { transform: turn(-28 * dir) });
+    moveFrom(sides[-dir], was, { transform: turn(0), opacity: 1 });
+    sides[dir].getAnimations?.().forEach((a) => a.cancel());
+    animate(sides[dir], [{ opacity: 0, translate: `${40 * dir}px` }, {}]);
+    [$("#lbTitle"), $("#lbAbout")].forEach((x) => animate(x, [{ opacity: 0, translate: `${12 * dir}px` }, {}]));
+    if (!reduceMotion) lbCard.sweep(1200);
+  }
+  function lbGo(k) {
+    const list = lbSeries(), w = list[(Math.max(0, lbIndex()) + k + list.length) % list.length];
+    if (list.length < 2) return;
+    trackCard(w);
+    lbShow({ c: w.c, rarity: w.rarity, qty: 1 }, k);
     Sound.card(w.c.quote);
   }
   $$("[data-lbnav]").forEach((x) => x.addEventListener("click", () => lbGo(+x.dataset.lbnav)));
@@ -1658,8 +1698,27 @@
     if (e.key === "ArrowRight") lbGo(1);
   });
 
-  function openProduct(i) {
-    const w = WORKS[i];
+  // Карточка вылетает из плитки в окно: летит копия плитки, настоящая ждёт на своём месте
+  let lbFlight = null;
+  function lbFly(tile, start) {
+    const card = $("#lightboxCard"), to = card.getBoundingClientRect(), copy = tile.cloneNode(true), box = document.createElement("div");
+    $$("img", copy).forEach((x) => (x.loading = "eager"));
+    copy.style.cssText += `;left:${to.x}px;top:${to.y}px;width:${to.width}px`;
+    box.className = "lb-stage lb-fly";
+    box.append(copy);
+    document.body.append(box);
+    lbFlight = moveFrom(copy, start);
+    if (!lbFlight) return box.remove();
+    // Плитка под курсором наклонена — по дороге выравнивается под карточку в окне
+    animate($(".flip__tilt", copy), [{}, { transform: $(".flip__tilt", card).style.transform }]);
+    animate($(".frame-b", copy), [{}, { opacity: card.style.getPropertyValue("--mix") }]);
+    tile.style.visibility = card.style.visibility = "hidden";
+    const land = (last) => { tile.style.visibility = card.style.visibility = ""; lbFlight = null; last(() => last(() => box.remove())); };
+    lbFlight.finished.then(() => land(requestAnimationFrame), () => land((f) => f()));
+  }
+  // tile — плитка, из которой открыли (из поиска, избранного и по ссылке — без неё)
+  function openProduct(i, tile) {
+    const w = WORKS[i], start = tile?.getBoundingClientRect();
     Object.assign(lbState, { c: w.c, rarity: w.rarity, qty: 1 });
     lbCard.reset();
     renderProduct();
@@ -1668,10 +1727,12 @@
     lb.scrollTop = 0;
     document.body.style.overflow = "hidden";
     trackCard(w);
-    setTimeout(() => lbCard.sweep(), 250);
+    if (tile && tile.dataset.side !== "back") lbFly(tile, start);
+    if (!reduceMotion) setTimeout(() => lb.hidden || lbCard.sweep(), 330);
     Sound.card(w.c.quote);
   }
   function closeLightbox(fromHistory) {
+    lbFlight?.cancel();
     if (lb.hidden) return;
     lb.hidden = true; document.body.style.overflow = ""; Sound.stop();
     if (!fromHistory && history.state && history.state.lb) lbClosing = true, history.back();
@@ -1689,14 +1750,13 @@
   $("#lbRarity").addEventListener("click", (e) => {
     const b = e.target.closest("[data-r]");
     if (!b) return;
-    lbState.rarity = b.dataset.r;
-    renderProduct();
-    lbCard.sweep(1200);
+    const next = lbSeries().findIndex((w) => w.c === lbState.c && w.rarity === b.dataset.r), dir = Math.sign(next - lbIndex());
+    if (dir) lbShow({ rarity: b.dataset.r }, dir);
   });
   $$("[data-lbqty]").forEach((b) =>
     b.addEventListener("click", () => {
       lbState.qty = Math.min(50, Math.max(1, lbState.qty + +b.dataset.lbqty));
-      renderProduct();
+      renderQty();
     })
   );
   // ищем внутри окна карточки: такой же крестик есть у окна «В корзине остался заказ», и он стоит на странице раньше

@@ -46,7 +46,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; letter-sp
 .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 .wrap { width: min(1180px, 100% - 32px); margin-inline: auto; }
-.wrap--narrow { width: min(760px, 100% - 32px); }
 
 /* ---------- buttons ----------
    Главная — ярко-красная плашка со светлой «тенью-выносом», при нажатии вдавливается.
@@ -2330,7 +2329,6 @@ h1.h2 { margin: 0; }
 .contacts li a { font-weight: 600; overflow-wrap: anywhere; text-align: right; text-decoration: none; }
 .consent a { color: var(--text); text-decoration: underline; }
 .legal h1.h2 { overflow-wrap: anywhere; hyphens: auto; }
-@media (max-width: 860px) { .legal h1.h2 { font-size: 22px; } }
 /* Акция 2+1 в конструкторе */
 .gift21 { margin: 0 0 4px; padding: 16px; border-radius: 10px; background: rgba(216, 17, 47, .12); box-shadow: 0 0 0 1px rgba(216, 17, 47, .35); }
 .gift21__title { margin: 0 0 6px; font-size: 14px; color: var(--grey); }
@@ -2746,7 +2744,7 @@ html[lang="en"] .seo-about { display: none; }
 /* --- Заголовки, текст, ритм --- */
 /* Unbounded остаётся у заголовков, цен и кнопок. Имена в списках, вопросы и ссылки — Golos:
    когда жирным капителем набрано всё, главного не видно */
-.h2 { font-size: var(--fd-xl); font-weight: 600; line-height: 1.15; }
+.h2 { font-size: var(--fd-xl); font-weight: 600; line-height: 1.15; text-wrap: balance; }
 .h2::after { margin-top: var(--s-3); }
 .newc b, .work__meta b, .promo__col b, .faq summary, .about b, .sechead__more { font-family: var(--body); font-weight: 600; font-size: var(--fs-m); letter-spacing: 0; }
 .newc > span:last-child, .work__meta span, .promo__col small { font-size: var(--fs-s); }
@@ -2798,11 +2796,11 @@ html[lang="en"] .seo-about { display: none; }
 }
 /* Страница отзывов на компьютере: отзывы сразу слева, форма рядом справа и не уезжает при прокрутке */
 @media (min-width: 861px) {
-  [data-page="reviews"] main .wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); column-gap: var(--s-7); align-items: start; width: min(1180px, 100% - 32px); }
+  [data-page="reviews"] main .wrap { display: grid; grid-template-columns: 1fr 1fr minmax(320px, 1fr); column-gap: var(--s-5); align-items: start; }
   [data-page="reviews"] main .wrap > :is(.h2, .rv-sum) { grid-column: 1 / -1; }
-  [data-page="reviews"] .rv-list { grid-area: 3 / 1; }
-  [data-page="reviews"] .rv-more { grid-area: 4 / 1; }
-  [data-page="reviews"] :is(.rv-form, .rv-done) { grid-area: 3 / 2 / span 2; margin: 0; }
+  [data-page="reviews"] .rv-list { grid-area: 3 / 1 / 4 / 3; margin-right: var(--s-5); }
+  [data-page="reviews"] .rv-more { grid-area: 4 / 1 / 5 / 3; margin-right: var(--s-5); }
+  [data-page="reviews"] :is(.rv-form, .rv-done) { grid-area: 3 / 3 / 5 / 4; margin: 0; }
 }
 /* Прокрутка внутри — когда добавили фото и форма стала выше экрана: иначе кнопка «Отправить» уходит за край */
 @media (min-width: 861px) and (min-height: 840px) { [data-page="reviews"] .rv-form { position: sticky; top: 169px; max-height: calc(100vh - 185px); overflow-y: auto; } }
@@ -2953,13 +2951,29 @@ html[lang="en"] .seo-about { display: none; }
 }
 
 /* --- Заголовок слева, текст в двух правых колонках — по той же сетке, что и подвал --- */
-:is(.seo-about, #faq) .wrap { width: min(1180px, 100% - 32px); }
 @media (min-width: 861px) {
-  :is(.seo-about, #faq) .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-5); align-content: start; }
-  :is(.seo-about, #faq) .wrap > * { grid-column: 2 / -1; }
-  :is(.seo-about, #faq) .wrap > :first-child { grid-area: 1 / 1 / span 20 / 2; }
-  :is(.seo-about, #faq) .wrap > :nth-child(-n + 2) { align-self: baseline; margin-top: 0; }   /* заголовок и первая строка справа — на одной линии */
+  :is(.wrap--side, .seo-about .wrap) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-5); align-content: start; }
+  :is(.wrap--side, .seo-about .wrap) > * { grid-column: 2 / -1; }
+  :is(.wrap--side, .seo-about .wrap) > :first-child { grid-area: 1 / 1 / span 20 / 2; }
+  :is(.wrap--side, .seo-about .wrap) > :nth-child(-n + 2) { align-self: baseline; margin-top: 0; }   /* заголовок и первая строка справа — на одной линии */
 }
+
+/* --- «О нас», контакты, документы --- */
+#about .sub { max-width: none; margin-bottom: 0; color: var(--text); text-wrap: pretty; }
+.about { gap: var(--s-5); margin-top: var(--s-6); }
+.about li { gap: var(--s-1); padding: var(--s-4) 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.about li::before { content: none; }
+.about li > span { font-size: var(--fs-m); line-height: 1.5; }
+.contacts { gap: 0; margin: 0; }
+.contacts li { display: grid; grid-template-columns: 1fr 1fr; align-items: baseline; gap: var(--s-5); padding: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.contacts li :is(span, a) { font-size: var(--fs-m); }
+.contacts li a { padding: var(--s-3) 0; text-align: left; }
+.contacts ~ .sub { margin: var(--s-5) 0 0; }
+.legal h1.h2 { font-size: clamp(var(--fd-l), 6vw, var(--fd-xl)); }   /* «конфиденциальности» — целиком в строку и на 320 px */
+.legal p { margin-bottom: var(--s-3); color: color-mix(in srgb, var(--text) 78%, transparent); font-size: var(--fs-m); }
+@media (min-width: 861px) { #about .sub { font-size: var(--fd-l); line-height: 1.5; } }
+@media (max-width: 860px) { .about { gap: var(--s-4); margin-top: var(--s-5); } .wrap > .h2 + .contacts { margin-top: var(--s-3); } }
+@media (max-width: 560px) { .contacts li { grid-template-columns: 1fr 2fr; gap: var(--s-4); } }
 
 /* --- Подвал: три колонки по сетке страницы, внизу одна строка с документами и языком --- */
 .footer { padding: var(--s-7) 0 var(--s-5); }

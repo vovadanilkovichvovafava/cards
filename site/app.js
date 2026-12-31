@@ -33,7 +33,7 @@
       CHARACTERS.push(c);
     }
     // Описание из бота написано по-русски — в английской версии остаётся описание известного героя
-    if (about && !(window.LANG === "en" && /[а-яё]/i.test(about))) c.about = about;
+    if (/[a-zа-яё]/i.test(about || "") && !(window.LANG === "en" && /[а-яё]/i.test(about))) c.about = about;  // одна точка — не описание
   });
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];

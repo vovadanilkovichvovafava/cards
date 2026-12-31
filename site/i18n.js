@@ -36,6 +36,7 @@
     "магическая битва": "Jujutsu Kaisen", "клинок рассекающий демонов": "Demon Slayer", "винланд": "Vinland Saga",
     "сага о винланде": "Vinland Saga", "блич": "Bleach", "токийский гуль": "Tokyo Ghoul", "человек-бензопила": "Chainsaw Man",
     "реинкарнация безработного": "Mushoku Tensei: Jobless Reincarnation", "поднятие уровня в одиночку": "Solo Leveling",
+    "невероятные приключения джоджо": "JoJo's Bizarre Adventure", "новогодние карточки (limited)": "New Year Cards (Limited)",
   };
   (UNIVERSES || []).forEach((u) => {
     Object.assign(u, UNI_EN[u.id] || {});

@@ -401,6 +401,16 @@
     });
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer) closeDrawer(); });
+  // Пока открыто окно или панель, Tab ходит по кругу внутри, а не по странице под ними. Порядок — сверху вниз
+  const topWindow = () => ["#orderModal", "#leaveModal", "#cardEditor", "#lightbox"].map((s) => $(s)).find((w) => w && !w.hidden) || drawer;
+  addEventListener("keydown", (e) => {
+    const w = e.key === "Tab" && topWindow();
+    if (!w) return;
+    const list = $$("a[href], button, input, select, textarea", w).filter((n) => !n.disabled && n.tabIndex >= 0 && n.getClientRects().length);
+    const first = list[0], last = list[list.length - 1], now = document.activeElement;
+    const inside = w.contains(now);
+    if (e.shiftKey ? !inside || now === first || !list.includes(now) : !inside || now === last) e.preventDefault(), (e.shiftKey ? last : first)?.focus();
+  });
   burger.addEventListener("click", () => openDrawer("#menuDrawer", burger));
 
   // Соцсети: пока ссылки нет — честно говорим «скоро» вместо пустой страницы
@@ -1235,7 +1245,7 @@
   //  Если сервер недоступен — запасной путь: копируем текст и открываем чат.
   // ---------------------------------------------------------------
   const om = $("#orderModal");
-  let omOrder = null;
+  let omOrder = null, omFrom = null;  // omFrom — кнопка, с которой открыли форму: туда вернётся фокус
 
   // Сжать фото в браузере перед отправкой (до 1600 px, JPEG)
   function shrinkPhoto(src, crop) {
@@ -1343,6 +1353,7 @@
     $("#omDone").hidden = true;
     $("#omSubmit").disabled = false;
     $("#omSubmit").textContent = "Отправить заказ";
+    omFrom = document.activeElement;
     om.hidden = false;
     document.body.style.overflow = "hidden";
     track("order_open", { total: orderTotal() });
@@ -1382,10 +1393,13 @@
   function closeOrder() {
     om.hidden = true;
     if (lb.hidden) document.body.style.overflow = "";
+    // Кнопка могла исчезнуть вместе с корзиной или редактором — тогда фокус на корзину в шапке
+    (omFrom && omFrom !== document.body && omFrom.getClientRects().length ? omFrom : lb.hidden ? $("#cartBtn") : $("#lbOrder")).focus({ preventScroll: true });
   }
   $$("[data-oclose]", om).forEach((b) => b.addEventListener("click", closeOrder));
   om.addEventListener("click", (e) => { if (e.target === om) closeOrder(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !om.hidden) closeOrder(); });
+  // Форма открывается и поверх окна карточки: Esc закрывает только её, остальным обработчикам событие не отдаём
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !om.hidden) e.stopImmediatePropagation(), closeOrder(); });
 
   $("#orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1588,6 +1602,7 @@
   const lb = $("#lightbox");
   const lbCard = Flip($("#lightboxCard"), { free: true });
   const lbState = { c: null, rarity: "special", qty: 1 };
+  let lbFrom = null;  // откуда открыли окно: туда вернётся фокус
   const lbPreload = new Map();
 
   // Карточки серии, по которым листается окно товара
@@ -1662,9 +1677,11 @@
     lbCard.reset();
     renderProduct();
     if (lb.hidden && !(history.state && history.state.lb)) history.pushState({ lb: 1 }, "");
+    if (lb.hidden) lbFrom = document.activeElement;
     lb.hidden = false;
     lb.scrollTop = 0;
     document.body.style.overflow = "hidden";
+    $(".lightbox__inner", lb).focus({ preventScroll: true });
     trackCard(w);
     setTimeout(() => lbCard.sweep(), 250);
     Sound.card(w.c.quote);
@@ -1672,6 +1689,7 @@
   function closeLightbox(fromHistory) {
     if (lb.hidden) return;
     lb.hidden = true; document.body.style.overflow = ""; Sound.stop();
+    lbFrom?.focus?.({ preventScroll: true });
     if (!fromHistory && history.state && history.state.lb) lbClosing = true, history.back();
     if (fromHistory) window.__armLeave?.();  // закрыли окно карточки «Назадом» — корзину могли пополнить
   }

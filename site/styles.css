@@ -2750,6 +2750,9 @@ html[lang="en"] .seo-about { display: none; }
 
 /* >>> UI: кнопки, поля, шапка, окна, корзина, конструктор >>> */
 
+/* ---- Окна: открывшись, окно само берёт фокус — рамка вокруг всего окна при этом не нужна */
+.lightbox__inner:focus, .omodal__box:focus, .omodal__done h3:focus { outline: none; }
+
 /* <<< UI <<< */
 
 

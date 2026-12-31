@@ -1836,7 +1836,7 @@
           return `<div class="ditem">${itemHead(w)}<em>${money(CONFIG.prices[w.rarity])}</em></div>
             <div class="ditem__act"><button type="button" class="btn btn--sm" data-tocart="${k}">В корзину</button>${heartBtn(k)}</div></div>`;
         }).join("")
-      : emptyState("#favBtn", "В избранном пока пусто", "Нажми на сердечко у карточки — она сохранится здесь.");
+      : emptyState("#favBtn", "В избранном пока пусто", "Нажми на сердечко у карточки&nbsp;— она сохранится здесь.");
     syncHearts();
   }
 
@@ -1860,7 +1860,7 @@
               <button type="button" class="icon-btn icon-btn--sm" data-cdel="${k}" aria-label="Убрать ${esc(w.c.name)}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div></div>`;
         }).join("")
-      : emptyState("#cartBtn", "Корзина пуста", "Добавь карточки из каталога — оформим всё одним заказом.");
+      : emptyState("#cartBtn", "Корзина пуста", "Добавь карточки из каталога&nbsp;— оформим всё одним заказом.");
     const sum = cartSum();
     $("#cartTotal").textContent = money(sum.total);
     $("#cartPromo").hidden = !CONFIG.promo41 || !sum.count;

@@ -2791,8 +2791,8 @@ html[lang="en"] .seo-about { display: none; }
 /* Палец: сама кнопка 36, а зона нажатия — 44 */
 @media (pointer: coarse) {
   .chip { min-height: calc(var(--h-s) + var(--s-1)); }
-  .btn--sm, .tool, .icon-btn, .heart, .lang-sw button, .soc, .burger { position: relative; }
-  .btn--sm::before, .tool::before, .icon-btn::before, .heart::before, .lightbox__close::before, .seg button::before, .lang-sw button::before, .soc::before, .burger::before, .region button::before { content: ""; position: absolute; inset: calc((var(--h-s) - var(--h-m)) / 2); }
+  .btn--sm, .tool, .icon-btn, .heart, .lang-sw button, .soc, .burger, .edit-hint, .phrase__chip, .cropper__slots button { position: relative; }
+  .btn--sm::before, .tool::before, .icon-btn::before, .heart::before, .lightbox__close::before, .seg button::before, .lang-sw button::before, .soc::before, .burger::before, .region button::before, .edit-hint::before, .phrase__chip::before, .cropper__slots button::before { content: ""; position: absolute; inset: calc((var(--h-s) - var(--h-m)) / 2); }
   .seg button::before, .lang-sw button::before, .region button::before { inset-inline: 0; }
   .search input { height: var(--h-m); }
 }
@@ -3024,6 +3024,84 @@ html[lang="en"] .seo-about { display: none; }
   /* Слово «Поиск» не помещается — остаётся одна лупа по центру */
   .search:not(:focus-within) input::placeholder { color: transparent; }
   .search:not(:focus-within):has(:placeholder-shown) > .ico { margin: 0 -37px 0 21px; }
+}
+
+/* ---- Конструктор: ровный шаг между блоками, вселенные сеткой, названия целиком */
+.field .note { margin-top: var(--s-2); }
+.phrase { gap: 0; margin-top: var(--s-5); }
+.phrase .input__label { margin: var(--s-4) 0 var(--s-2); }
+.phrase .note { margin-top: var(--s-3); }
+.phrase__chips { gap: var(--s-2); }
+.phrase__chip { min-height: var(--h-s); padding: var(--s-1) var(--s-3); font-size: var(--fs-s); }
+.input textarea { display: block; resize: vertical; }
+
+@media (min-width: 861px) {
+  .field .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+  .field .chip { min-height: var(--h-m); padding: 5px var(--s-3) 5px 5px; gap: var(--s-2); border-radius: var(--r-m); text-align: left; }
+  .field .chip img { width: 32px; height: 32px; border-radius: var(--r-s); }
+}
+
+.pick__item { align-content: start; }
+.pick__name { line-height: 1.3; }
+/* «Другой» — строкой под героями, а не одинокой плиткой в новом ряду */
+#characterGrid .pick__item--other { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: var(--h-m); border: 1px dashed rgba(143, 134, 137, .6); border-radius: var(--r-m); transition: border-color var(--t-1), background var(--t-1); }
+#characterGrid .pick__item--other:hover { border-color: var(--text); }
+#characterGrid .pick__item--other.is-on { border: 1px solid var(--red); background: rgba(216, 17, 47, .18); }
+#characterGrid .pick__item--other .pick__img { width: auto; height: auto; aspect-ratio: auto; border: 0; background: none; box-shadow: none; overflow: visible; }
+#characterGrid .pick__item--other b { padding: 0; background: none; font-size: var(--fd-l); }
+
+.backs__item .pick__name { -webkit-line-clamp: 3; overflow-wrap: break-word; hyphens: auto; }
+@media (min-width: 561px) { .backs { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--s-3) var(--s-2); padding: 0; overflow: visible; } }
+@media (max-width: 560px) { .backs { padding-bottom: 0; } .backs__item { flex-basis: 92px; } .backs ~ .note { margin-top: var(--s-1); } }
+
+.upload { padding: var(--s-2); border-color: rgba(143, 134, 137, .6); border-radius: var(--r-m); }
+.upload:hover { border-color: var(--text); background: none; }
+.upload__img { border: 0; border-radius: var(--r-s); }
+.upload__img:empty::before { background: none; }
+.upload__txt { font-size: var(--fs-xs); }
+.upload__txt b { font-size: var(--fs-m); font-weight: 600; }
+
+/* Кадрирование и редактор на карточке */
+.cropper { margin-top: var(--s-3); padding: var(--s-4); border-radius: var(--r-m); }
+.cropper__head { flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
+.cropper__slots { gap: var(--s-1); }
+.cropper__slots button { min-height: var(--h-s); padding: 0 var(--s-3); font-weight: 600; white-space: nowrap; }
+.cropper__slots button.is-on { border-color: var(--red); background: rgba(216, 17, 47, .18); color: var(--text); }
+.cropper__body { grid-template-columns: 130px minmax(0, 1fr); gap: var(--s-4); }
+.cropper__zoom, .ceditor__zoom { gap: 0; min-width: 0; }
+.cropper__zoom input, .ceditor__zoom input { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: var(--h-s); margin: 0; background: none; cursor: pointer; }
+.cropper__zoom input::-webkit-slider-runnable-track, .ceditor__zoom input::-webkit-slider-runnable-track { height: 4px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .16); }
+.cropper__zoom input::-webkit-slider-thumb, .ceditor__zoom input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--red); }
+.cropper__zoom input::-moz-range-track, .ceditor__zoom input::-moz-range-track { height: 4px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .16); }
+.cropper__zoom input::-moz-range-thumb, .ceditor__zoom input::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--red); }
+@media (max-width: 560px) {
+  /* Подсказка во всю ширину, а не столбиком по слову */
+  .cropper__body { grid-template-columns: 110px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--s-3); }
+  .cropper__ctl { display: contents; }
+  .cropper__view { grid-row: 1 / 3; }
+  .cropper__ctl .note { grid-column: 1 / -1; order: 1; }
+  .cropper__ctl .tool { align-self: start; }
+}
+
+.mbar__thumb { border-radius: 4px; }
+.gift21 { border-radius: var(--r-m); }
+.gift21__title b, .summary__rows .is-promo b, .summary__rows .is-promo span { color: var(--text); }
+.gift21 select { -webkit-appearance: none; appearance: none; padding-right: var(--s-6); text-overflow: ellipsis;
+  background: linear-gradient(45deg, transparent 50%, var(--grey) 50%) right 19px center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, var(--grey) 50%) right 13px center / 6px 6px no-repeat, var(--well); }
+
+.edit-hint { min-height: var(--h-s); text-wrap: balance; }
+.ceditor__sub { font-size: var(--fs-s); }
+.ceditor__tabs { gap: var(--s-2); margin-bottom: var(--s-3); }
+.ceditor__tabs button { min-height: var(--h-m); border-radius: var(--r-m); }
+.ceditor__tabs button small { font-size: var(--fs-xs); opacity: 1; }
+.ceditor__tabs button.is-on { border-color: var(--red); background: rgba(216, 17, 47, .18); }
+.ceditor__tools { gap: var(--s-3); }
+
+@media (max-width: 360px) {
+  .preview__tools { flex-wrap: nowrap; }
+  .preview__tools .tool { font: 600 var(--fs-xs)/1.2 var(--body); white-space: nowrap; }
+  /* Мельче только подсказка: у самого поля остаётся 16 px, иначе iPhone увеличит страницу */
+  .ce-name::placeholder { font-size: .8em; }
 }
 
 /* <<< UI <<< */

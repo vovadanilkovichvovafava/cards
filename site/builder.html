@@ -62,7 +62,7 @@
                   <div class="cropper__slots" id="cropSlots"><button type="button" data-cs="0">Кадр 1</button><button type="button" data-cs="1">Кадр 2</button></div>
                 </div>
                 <div class="cropper__body">
-                  <div class="cropper__view" id="cropView" aria-label="Тяни фото, чтобы подвинуть"><img id="cropImg" alt=""><span class="cropper__grid" aria-hidden="true"></span></div>
+                  <div class="cropper__view" id="cropView" role="group" aria-label="Тяни фото, чтобы подвинуть"><img id="cropImg" alt=""><span class="cropper__grid" aria-hidden="true"></span></div>
                   <div class="cropper__ctl">
                     <label class="cropper__zoom"><span>Масштаб</span><input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1"></label>
                     <p class="note">Тяни фото пальцем или мышкой — превью карточки меняется сразу. В заказ уйдёт именно этот кадр.</p>
@@ -129,7 +129,7 @@
         <aside class="builder__preview">
           <div class="preview">
             <!-- Нажми на карточку — подпиши её сам: имя, описание и два кадра -->
-            <button type="button" class="edit-hint" id="editHint"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Нажми на карточку — собери её сам</button>
+            <button type="button" class="edit-hint" id="editHint"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Нажми на карточку&nbsp;— собери её сам</button>
             <div class="flip flip--big" id="previewCard"></div>
             <div class="preview__tools">
               <button type="button" class="tool" id="tiltBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg>Наклонить</button>
@@ -143,7 +143,7 @@
               <b id="total">—</b>
             </div>
             <button type="button" class="btn btn--full" id="orderBtn">Оформить заказ</button>
-            <p class="note note--center">Заказ сразу придёт нам — мы напишем тебе сами</p>
+            <p class="note note--center">Заказ сразу придёт нам&nbsp;— мы напишем тебе сами</p>
           </div>
         </aside>
       </div>
@@ -157,7 +157,7 @@
 <div class="omodal" id="cardEditor" hidden>
   <div class="omodal__box ceditor" role="dialog" aria-modal="true" aria-labelledby="ceTitle">
     <button type="button" class="lightbox__close" data-ceclose aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <h3 id="ceTitle">Собери свою карточку</h3>
+    <h3 id="ceTitle" aria-level="2">Собери свою карточку</h3>
     <p class="ceditor__sub" id="ceHint">Нажми на фото, чтобы добавить кадр. Тяни, чтобы подвинуть. Нажми на имя или текст — и пиши.</p>
     <div class="ceditor__tabs" role="tablist" aria-label="Кадры">
       <button type="button" role="tab" data-ceslot="0" class="is-on" aria-selected="true">Кадр 1 <small>прямо</small></button>

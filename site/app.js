@@ -1511,15 +1511,13 @@
     return `
       <button type="button" class="col-tile pack ${n ? "" : "col-tile--soon"}" data-col="${u.id}" style="--c:${u.accent}">
         ${peek ? `<img class="pack__card" src="${sm(peek.a)}" alt="" width="400" height="539" loading="lazy">` : ""}
-        <span class="pack__body">
-          <img src="${u.back}" alt="" width="600" height="824" loading="lazy">
-          <span class="col-tile__info">
-            ${n ? "" : `<span class="col-tile__tag">Под заказ</span>`}
-            <b>${esc(u.name)}</b>
-            <span>${n ? plural(n, "карточка", "карточки", "карточек") : "Арты скоро появятся на сайте"}</span>
-          </span>
-        </span>
+        <span class="pack__body"><img src="${u.back}" alt="" width="600" height="824" loading="lazy"></span>
         <span class="pack__top" aria-hidden="true"><img src="${u.back}" alt="" width="600" height="824" loading="lazy"></span>
+        <span class="col-tile__info">
+          ${n ? "" : `<span class="col-tile__tag">Под заказ</span>`}
+          <b>${esc(u.name)}</b>
+          <span>${n ? plural(n, "карточка", "карточки", "карточек") : "Арты скоро появятся на сайте"}</span>
+        </span>
       </button>`;
   }).join("");
 

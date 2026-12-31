@@ -1781,6 +1781,8 @@
     });
   }
   function bump(el, n) {
+    const btn = el.closest("button"), name = btn.id === "cartBtn" ? "Корзина" : "Избранное";
+    btn.setAttribute("aria-label", n ? `${name}, ${plural(n, "карточка", "карточки", "карточек")}` : name);
     el.textContent = n;
     el.hidden = !n;
     el.classList.remove("is-bump");

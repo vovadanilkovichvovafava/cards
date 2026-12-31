@@ -2067,7 +2067,7 @@
     const one = fresh.map((w) => `
       <a class="newc" href="catalog/${w.c.universe}?card=${workKey(w)}">
         <span class="newc__img"><img src="${sm(w.a)}" alt="" width="400" height="539"></span>
-        <b>${esc(w.c.name)} <em>Новинка</em></b><span>${esc(uni(w.c.universe).short || uni(w.c.universe).name)}, ${money(CONFIG.prices[w.rarity])}</span>
+        <b>${esc(w.c.name)} <em>Новинка</em></b><span class="newc__sub"><span>${esc(uni(w.c.universe).short || uni(w.c.universe).name)}</span><strong>${money(CONFIG.prices[w.rarity])}</strong></span>
       </a>`).join("");
     // Бегущая строка: список дважды подряд, лента сдвигается на половину и начинается заново
     // картинки ленты грузим сразу — иначе при подгрузке строка «прыгает»

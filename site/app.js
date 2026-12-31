@@ -1542,8 +1542,8 @@
       item.className = "work";
       item.innerHTML = `
         <div class="flip"></div>
-        <div class="work__meta"><b>${esc(w.c.name)}</b><span>${RARITY[w.rarity]}</span>${cartBtn(workKey(w))}${heartBtn(workKey(w))}</div>
-        <div class="work__buy"><b>${money(CONFIG.prices[w.rarity])}</b><button type="button" class="btn btn--sm">Заказать</button></div>`;
+        <div class="work__meta"><b>${esc(w.c.name)}</b><span>${RARITY[w.rarity]}</span>${heartBtn(workKey(w))}</div>
+        <div class="work__buy"><b>${money(CONFIG.prices[w.rarity])}</b><button type="button" class="btn btn--sm btn--ghost">Заказать</button>${cartBtn(workKey(w))}</div>`;
       gallery.append(item);
       const f = Flip($(".flip", item));
       f.setImages(sm(w.a), sm(w.b));

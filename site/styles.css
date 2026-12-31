@@ -3385,8 +3385,16 @@ html[lang="en"] .seo-about { display: none; }
 .rv-up:hover, .rv-up:focus-within { border-color: var(--text); }
 .rv-thumb { border-radius: var(--r-s); }
 .rv-thumb button::before { content: ""; position: absolute; inset: -3px -3px -13px -13px; }
-.rv-done { padding-block: var(--s-4); outline: 0; }
-@media (max-width: 860px) { .rv-form, .rv-done { padding: var(--s-4); } }
+.rv-done { padding-block: var(--s-4); }
+.rv-form, .rv-done { outline: 0; }
+@media (min-width: 861px) { .rv-open { display: none; } .rv-done { scroll-margin-top: var(--s-7); } }
+/* Телефон: сюда приходят читать, поэтому форма свёрнута, пока её не открыли ссылкой reviews#rvForm */
+@media (max-width: 860px) {
+  /* Отступ прокрутки: встают сразу под шапкой, строка с рейтингом из-под неё не выглядывает */
+  .rv-form, .rv-done { padding: var(--s-4); scroll-margin-top: calc(-1 * var(--s-3)); }
+  .rv-open { margin-bottom: var(--s-5); }
+  .rv-form:not(:target), .rv-form:target ~ .rv-open, .rv-done:not([hidden]) ~ .rv-open { display: none; }
+}
 
 /* ---- «В корзине остался заказ» и короткие сообщения: тот же вид, что у остальных окон */
 .leave__box { gap: var(--s-2); padding: var(--s-6) var(--s-5) var(--s-4); border-color: var(--line); border-radius: var(--r-l); box-shadow: none; outline: 0; }

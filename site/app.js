@@ -107,7 +107,9 @@
       track("lang", { to: b.dataset.setlang });
       const u = new URL(location.href);
       u.searchParams.delete("lang");
-      location.href = u.pathname + u.search + u.hash;
+      // Открыта форма отзыва (#rvForm): переход на тот же адрес с # страницу не перезагружает
+      if (u.hash && u.search === location.search) location.reload();
+      else location.href = u.pathname + u.search + u.hash;
     });
   });
   const go = (url) => (location.href = url);

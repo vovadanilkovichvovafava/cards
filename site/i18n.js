@@ -354,7 +354,7 @@
     [/^рубашка коллекции «(.+)»$/, (m, x) => `${x} collection back`],
     [/^как у серии «(.+)»$/, (m, x) => `same as the series: ${x}`],
     [/^Укажи, куда тебе написать: (.+)\.$/, (m, x) => {
-      const k = Object.keys(DICT).find((d) => d.toLowerCase() === `${x} *`);
+      const k = Object.keys(DICT).find((d) => d.toLowerCase() === `${x.toLowerCase()} *`);
       return `Tell us where to message you: ${k ? DICT[k].replace(" *", "") : x}.`;
     }],
     [/^(.+)\. Попробуй ещё раз или напиши нам в Telegram — текст заказа скопируем\.$/, (m, w) => `${DICT[w] || w}. Try again or message us on Telegram — we'll copy the order text.`],

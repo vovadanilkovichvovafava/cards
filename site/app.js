@@ -1244,7 +1244,7 @@
   //  Оформление заказа: форма → /api/order → бот присылает заказ в Telegram.
   //  Если сервер недоступен — запасной путь: копируем текст и открываем чат.
   // ---------------------------------------------------------------
-  const om = $("#orderModal");
+  const om = $("#orderModal"), omBox = $(".omodal__box", om);
   let omOrder = null, omFrom = null;  // omFrom — кнопка, с которой открыли форму: туда вернётся фокус
 
   // Сжать фото в браузере перед отправкой (до 1600 px, JPEG)
@@ -1350,7 +1350,7 @@
         if (saved.value || saved.contact) $("#omContact").value = saved.value || saved.contact;
       }
     } catch {}
-    $("#omErr").hidden = true;
+    omError("");
     $("#omForm").hidden = false;
     $("#omDone").hidden = true;
     $("#omSubmit").disabled = false;
@@ -1359,8 +1359,26 @@
     om.hidden = false;
     document.body.style.overflow = "hidden";
     track("order_open", { total: orderTotal() });
-    setTimeout(() => ($("#omContact").value ? $("#omSubmit") : $("#omContact")).focus(), 50);
+    // Открываем с начала: сперва состав и сумма. Фокус — на само окно, а не в поле ника:
+    // иначе форма прокручивается вниз, а на телефоне выскакивает клавиатура
+    omBox.scrollTop = 0;
+    omBox.focus({ preventScroll: true });
   }
+  // Ошибка встаёт сразу под тем, что надо исправить, а не внизу формы; общая — над кнопкой
+  function omError(msg, field) {
+    const err = $("#omErr"), box = field && field.closest(".input, .consent");
+    err.textContent = msg;
+    err.hidden = !msg;
+    [$("#omContact"), $("#omConsent")].forEach((f) => {
+      f.classList.toggle("is-bad", f === field);
+      f.setAttribute("aria-invalid", f === field);
+    });
+    if (msg) box ? box.after(err) : $("#omSubmit").before(err);
+    if (field) field.focus();
+  }
+  // Начал исправлять — ошибка уходит
+  $("#omContact").addEventListener("input", (e) => e.target.classList.contains("is-bad") && omError(""));
+  $("#omConsent").addEventListener("change", (e) => e.target.classList.contains("is-bad") && omError(""));
 
   // Где написать покупателю: Telegram у него может и не быть
   const CONTACT = {
@@ -1406,26 +1424,16 @@
   $("#orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("#omName").value.trim(), value = $("#omContact").value.trim(), comment = $("#omComment").value.trim();
-    $("#omContact").classList.toggle("is-bad", !value);
-    $("#omContact").setAttribute("aria-invalid", !value);
-    if (!value) {
-      $("#omErr").textContent = `Укажи, куда тебе написать: ${CONTACT[contactMethod].label.toLowerCase()}.`;
-      $("#omErr").hidden = false;
-      return $("#omContact").focus();
-    }
+    if (!value) return omError(`Укажи, куда тебе написать: ${CONTACT[contactMethod].label.replace(/^./, (ch) => ch.toLowerCase())}.`, $("#omContact"));
     // В заказе сразу видно, куда писать: «Telegram: @nick», «TikTok: @nick»
     const contact = `${CONTACT[contactMethod].name}: ${value}`;
-    if (!$("#omConsent").checked) {
-      $("#omErr").textContent = "Отметь согласие — без него мы не можем принять контакт.";
-      $("#omErr").hidden = false;
-      return $("#omConsent").focus();
-    }
+    if (!$("#omConsent").checked) return omError("Отметь согласие — без него мы не можем принять контакт.", $("#omConsent"));
     try { localStorage.setItem("orderContact", JSON.stringify({ name, method: contactMethod, value })); } catch {}
 
     const btn = $("#omSubmit");
     btn.disabled = true;
     btn.textContent = omOrder.photos.length ? "Отправляем фото…" : "Отправляем…";
-    $("#omErr").hidden = true;
+    omError("");
     try {
       const photos = (await Promise.all(omOrder.photos.map((p, i) => shrinkPhoto(p, omOrder.crops && omOrder.crops[i])))).filter(Boolean);
       // Фото не прочиталось (не картинка / формат не поддерживается браузером) — не отправляем заказ вслепую
@@ -1445,14 +1453,15 @@
       offerPush(data.order, data.pt, data.tg);
       $("#omForm").hidden = true;
       $("#omDone").hidden = false;
+      omBox.scrollTop = 0;
+      $("#omDone h3").focus({ preventScroll: true });
       $("#omComment").value = "";
       omOrder.onSent?.();
     } catch (err) {
       const why = err.name === "AbortError" ? "Сервер долго не отвечает"
         : err instanceof TypeError ? "Нет связи с сервером" : err.message;
       track("order_fail", { why });
-      $("#omErr").textContent = `${why}. Попробуй ещё раз или напиши нам в Telegram — текст заказа скопируем.`;
-      $("#omErr").hidden = false;
+      omError(`${why}. Попробуй ещё раз или напиши нам в Telegram — текст заказа скопируем.`);
       btn.disabled = false;
       btn.textContent = "Отправить заказ";
     }

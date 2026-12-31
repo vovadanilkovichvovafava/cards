@@ -102,8 +102,9 @@
 
 <!-- Оформление заказа -->
 <div class="omodal" id="orderModal" hidden>
-  <form class="omodal__box" id="orderForm" role="dialog" aria-modal="true" aria-labelledby="omTitle" novalidate>
+  <div class="omodal__box" role="dialog" aria-modal="true" aria-labelledby="omTitle" tabindex="-1">
     <button type="button" class="lightbox__close" data-oclose aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <form id="orderForm" novalidate>
     <div class="omodal__step" id="omForm">
       <h3 id="omTitle">Оформление заказа</h3>
       <dl class="omodal__lines" id="omLines"></dl>
@@ -135,13 +136,13 @@
         <input type="checkbox" id="omConsent">
         <span>Согласен(на), что вы используете имя и контакт только чтобы связаться со мной по этому заказу — <a href="privacy" target="_blank">политика конфиденциальности</a></span>
       </label>
-      <p class="omodal__err" id="omErr" hidden></p>
+      <p class="omodal__err" id="omErr" role="alert" hidden></p>
       <button type="submit" class="btn btn--full" id="omSubmit">Отправить заказ</button>
       <button type="button" class="omodal__alt" id="omAlt">или написать нам в Telegram самому</button>
     </div>
     <div class="omodal__step omodal__done" id="omDone" hidden>
       <div class="omodal__ok"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
-      <h3>Заказ отправлен!</h3>
+      <h3 tabindex="-1">Заказ отправлен!</h3>
       <p>Мы уже получили его и скоро напишем тебе, чтобы согласовать детали и оплату.</p>
       <div class="omodal__push" id="omPush" hidden>
         <p>Сообщим, когда отправим заказ или если не сможем тебя найти:</p>
@@ -150,7 +151,8 @@
       </div>
       <button type="button" class="btn btn--full" data-oclose>Отлично</button>
     </div>
-  </form>
+    </form>
+  </div>
 </div>
 
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>

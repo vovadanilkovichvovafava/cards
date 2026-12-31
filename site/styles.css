@@ -2808,6 +2808,50 @@ html[lang="en"] .seo-about { display: none; }
 .omodal__lines .is-total dt { font: 600 var(--fd-m)/1 var(--display); }
 .omodal__lines .is-total dd { font-size: var(--fd-l); font-weight: 700; }
 
+/* ---- Форма заказа (и редактор карточки — то же окно): заголовок с крестиком всегда на виду, под ним ничего не прячется */
+.omodal > .omodal__box { --pad: var(--s-5); padding: 0 var(--pad) var(--s-5); border: 1px solid var(--line); border-radius: var(--r-l); scroll-padding-block: 76px var(--s-4); }
+.omodal h3 { font-size: clamp(var(--fd-m), 5vw, var(--fd-l)); line-height: 1.2; }
+.omodal :is(#omTitle, #ceTitle) { position: sticky; top: 0; z-index: 2; margin: 0 calc(-1 * var(--pad)); padding: 20px 64px var(--s-3) var(--pad); background: var(--paper); }
+/* Высоту в потоке крестик не занимает: стоит поверх полосы заголовка */
+.omodal__box > .lightbox__close { position: sticky; top: var(--s-3); right: auto; float: right; margin: var(--s-3) calc(var(--s-3) - var(--pad)) -50px 0; }
+
+.dpick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.dpick button { grid-template-rows: auto 1fr auto; gap: var(--s-1); padding: var(--s-3) var(--s-2) var(--s-3) var(--s-3); border-radius: var(--r-m); }
+.dpick b, .dpick em { font-size: var(--fs-s); line-height: 1.2; }
+.dpick em { margin: var(--s-1) 0 0; }
+.dpick button.is-on small { color: inherit; opacity: .75; }
+.dpick button:hover, .cpick button:hover { border-color: rgba(255, 255, 255, .3); }
+.dpick__note { margin: 0; line-height: 1.4; }
+.cpick, .omodal .cpick { gap: var(--s-2); }
+.cpick button { min-height: var(--h-m); border-radius: var(--r-m); font: 600 var(--fs-s)/1.2 var(--body); }
+
+.consent { gap: var(--s-3); margin-top: var(--s-4); line-height: 1.45; }
+.consent input { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin: 0; border: 1px solid rgba(143, 134, 137, .7); border-radius: calc(var(--r-s) - 2px); background: var(--well) center / 16px no-repeat; cursor: pointer; transition: border-color var(--t-1), background-color var(--t-1), box-shadow var(--t-1); }
+.consent:hover input { border-color: var(--text); }
+.consent input:checked { border-color: var(--red); background-color: var(--red); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.consent input.is-bad { border-color: var(--hot); box-shadow: 0 0 0 3px rgba(216, 17, 47, .22); }
+
+.omodal__err { margin: var(--s-2) 0 0; padding: var(--s-2) var(--s-3); border: 0; border-radius: var(--r-s); background: rgba(216, 17, 47, .16); font-size: var(--fs-s); line-height: 1.4; }
+.omodal .btn { margin-top: var(--s-4); }
+.omodal__alt { margin-top: var(--s-1); padding-block: var(--s-3); }
+
+.omodal__done { padding-top: var(--s-7); }
+.omodal__done h3 { margin: 0 0 var(--s-2); }
+.omodal__done p { font-size: var(--fs-m); line-height: 1.5; text-wrap: balance; }
+.omodal__done .btn { margin-top: var(--s-5); }
+.omodal__push { margin: var(--s-5) 0 0; padding: var(--s-4); border: 0; border-radius: var(--r-m); background: var(--well); }
+.omodal__push p { margin: 0; font-size: var(--fs-s); }
+.omodal__push .btn { margin-top: var(--s-3); }
+.omodal__push .btn + .btn { margin-top: var(--s-2); }
+.omodal__push + .btn { margin-top: var(--s-4); }
+.omodal__tg:hover { background: #2aabee; box-shadow: 0 0 0 3px rgba(42, 171, 238, .3); }
+
+/* На телефоне окно — лист снизу */
+@media (max-width: 600px) {
+  .omodal > .omodal__box { --pad: var(--s-4); padding-bottom: calc(var(--s-4) + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: var(--r-l) var(--r-l) 0 0; }
+}
+@media (max-width: 360px) { .dpick button { padding-inline: var(--s-2) var(--s-1); } }
+
 /* <<< UI <<< */
 
 

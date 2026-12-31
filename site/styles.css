@@ -2774,6 +2774,39 @@ html[lang="en"] .seo-about { display: none; }
 @media (max-width: 860px) { .cf__track { padding-bottom: calc(var(--cw) * .4); } .cf__label { left: -35%; right: -35%; bottom: calc(var(--cw) * -.29); line-height: 1.25; text-wrap: balance; } .hero > .wrap { padding-bottom: var(--s-5); } }
 @media (max-width: 479px) { .hero__full { display: none; } .hero__short { display: inline; } .hero__custom { margin-top: var(--s-3); } }
 
+/* --- Отзывы: без рамок — у отзывов разная длина, и в одинаковых рамках видны пустоты --- */
+.rv-sum { margin-bottom: var(--s-5); }
+.rv-sum__avg { font-size: var(--fd-l); font-weight: 600; }
+.rv-list { gap: 0; }
+.rv { gap: var(--s-3); padding: var(--s-5) 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.rv__name { font-weight: 600; }
+.rv__date { font-size: var(--fs-s); }
+.rv__text { font-size: var(--fs-m); line-height: 1.55; }
+.rv__reply { padding: 0 0 0 var(--s-3); border-left: 2px solid var(--red); border-radius: 0; background: none; }
+.rv__reply b { margin-bottom: 2px; color: var(--text); font-size: var(--fs-s); font-weight: 600; }
+.rv__reply p { color: var(--grey); font-size: var(--fs-s); line-height: 1.55; }
+.rv-list--home { gap: 0 var(--s-6); }
+.rv-list--home .rv { padding-bottom: 0; }
+.rv-list--home .rv__photo { border-radius: var(--r-s); }
+.rv-list--home .rv__reply p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rv-cta { margin-top: var(--s-6); }
+@media (max-width: 860px) {
+  .rv { padding: var(--s-4) 0; }
+  .rv-list--home .rv { padding-bottom: var(--s-4); }
+  .rv-list--home .rv__text { -webkit-line-clamp: 5; }
+  .rv-cta { margin-top: var(--s-2); }
+}
+/* Страница отзывов на компьютере: отзывы сразу слева, форма рядом справа и не уезжает при прокрутке */
+@media (min-width: 861px) {
+  [data-page="reviews"] main .wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); column-gap: var(--s-7); align-items: start; width: min(1180px, 100% - 32px); }
+  [data-page="reviews"] main .wrap > :is(.h2, .rv-sum) { grid-column: 1 / -1; }
+  [data-page="reviews"] .rv-list { grid-area: 3 / 1; }
+  [data-page="reviews"] .rv-more { grid-area: 4 / 1; }
+  [data-page="reviews"] :is(.rv-form, .rv-done) { grid-area: 3 / 2 / span 2; margin: 0; }
+}
+/* Прокрутка внутри — когда добавили фото и форма стала выше экрана: иначе кнопка «Отправить» уходит за край */
+@media (min-width: 861px) and (min-height: 840px) { [data-page="reviews"] .rv-form { position: sticky; top: 169px; max-height: calc(100vh - 185px); overflow-y: auto; } }
+
 /* --- Акции: предложения рядом по своей высоте, серии — отдельным блоком во всю ширину --- */
 .promos { display: flex; flex-wrap: wrap; gap: var(--s-4); }
 .promo { flex: 1 1 340px; min-width: 0; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: var(--s-2) var(--s-5); padding: var(--s-5);

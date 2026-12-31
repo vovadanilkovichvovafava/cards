@@ -2210,12 +2210,13 @@
         if (!d.ok) throw new Error();
         sum(d);
         const html = d.items.map(rvItem).join("");
-        rvList.innerHTML = reset ? html : rvList.innerHTML + html;
+        if (reset) rvList.innerHTML = html;
+        else rvList.insertAdjacentHTML("beforeend", html);  // уже показанные не пересоздаём: фото не мигают, видео не сбрасывается
         shown += d.items.length;
         if (!d.total) rvList.innerHTML = `<p class="rv-empty">Отзывов пока нет — будь первым, кто расскажет о своих карточках.</p>`;
         if (!home) $("#rvMore").hidden = shown >= d.total;
       } catch {
-        if (reset) rvList.innerHTML = `<p class="rv-empty">Не удалось загрузить отзывы. Обнови страницу чуть позже.</p>`;
+        if (reset) $("#rvSum").hidden = true, rvList.innerHTML = `<p class="rv-empty">Не удалось загрузить отзывы. Обнови страницу чуть позже.</p>`;
       }
     }
     loadReviews(true);

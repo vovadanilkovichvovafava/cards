@@ -580,7 +580,7 @@ class Bot:
                                   "/orders — заказы «В работе»: по каждому Готово / В работе / Отказ (сам приходит каждый день в 22:00)\n"
                                   "/reviews — последние отзывы с сайта (ответить, скрыть)\n"
                                   "/widget — тест: интерактивная карточка заказа (новое в Telegram)\n"
-                                  "/admin — ссылка-приглашение в админку сайта\n/cancel — отменить добавление", keyboard=True)
+                                  "/admin — ссылка-приглашение в админку сайта\n/draft — ссылка на черновик нового дизайна\n/cancel — отменить добавление", keyboard=True)
         if text == "/cancel":
             self.state.pop(chat, None)
             self.into.pop(chat, None)
@@ -612,6 +612,8 @@ class Bot:
             return self.save_back(chat, st, pic)
         if text.startswith("/about"):
             return self.ask_about(chat)
+        if text == "/draft":
+            return self.draft_link(chat)
         if text == "/admin":
             return self.admin_invite(chat)
         if text == "/pushes":
@@ -725,6 +727,8 @@ class Bot:
             return
         if kind in ("rv", "rvh", "rvs", "rvd") and self.reviews and value.isdigit():
             return self.on_review_button(chat, kind, int(value), message_id)
+        if kind == "inv" and value == "draft":
+            return self.draft_link(chat)
         if kind == "inv" and value in ("owner", "admin", "viewer"):
             return self.admin_invite(chat, value)
         if kind == "no":
@@ -764,7 +768,8 @@ class Bot:
         try:
             first = adm.admins_count() == 0
             if not role and not first:
-                return self.say(chat, "Кого пригласить в админку?", [[{"text": ROLE_NAMES[r], "callback_data": f"inv:{r}"}] for r in ("owner", "admin", "viewer")])
+                return self.say(chat, "Кого пригласить в админку?", [[{"text": ROLE_NAMES[r], "callback_data": f"inv:{r}"}] for r in ("owner", "admin", "viewer")]
+                                + [[{"text": "🎨 Только черновик дизайна", "callback_data": "inv:draft"}]])
             role = "owner" if first else role
             code = adm.create_invite(role)
         except Exception as e:
@@ -773,6 +778,18 @@ class Bot:
         base = self.site or "https://cards-rwc16u.saturn.ac"
         self.say(chat, f"Приглашение в админку ({ROLE_NAMES[role].lower()}), одноразовое, действует 7 дней:\n{base}/admin?invite={code}\n\n"
                        "Открой ссылку, укажи почту и пароль — дальше входи на /admin. Не пересылай её посторонним.")
+
+    def draft_link(self, chat):
+        """Ссылка на закрытый черновик дизайна: пускает только в него, без почты и пароля."""
+        from admin import Admin
+        from draft import Draft, LINK_DAYS
+        try:
+            url = Draft(self.store, Admin(self.store)).link(self.site or "https://cards-rwc16u.saturn.ac")
+        except Exception as e:
+            print("bot draft link error:", e, file=sys.stderr)
+            return self.say(chat, "Не получилось сделать ссылку на черновик. Попробуй ещё раз.")
+        self.say(chat, f"Черновик нового дизайна:\n{url}\n\nОткрывается без пароля, ссылка действует {LINK_DAYS} дней. "
+                       "Чтобы оставить замечание, нажми «Правки» справа внизу. Не пересылай её посторонним.")
 
     def ask_about(self, chat):
         cards = self.store.cards()

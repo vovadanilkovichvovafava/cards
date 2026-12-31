@@ -171,11 +171,12 @@
     // Окно карточки
     "Предыдущая карточка": "Previous card", "Следующая карточка": "Next card", "В корзину": "Add to cart",
     "В избранное": "Add to favorites", "Убрать из избранного": "Remove from favorites",
-    "В подарок или настроить": "As a gift or customize", "О персонаже": "About the character",
+    "Настроить": "Customize", "О персонаже": "About the character",
     "Другие коллекции": "Other collections", "Смотреть все →": "See all →", "за 1 штуку": "per card",
     // Избранное и корзина
     "Открыть каталог": "Open catalog", "Нажми на сердечко у карточки — она сохранится здесь.": "Tap the heart on a card — it will be saved here.",
-    "Корзина пуста. Добавь карточки из каталога — оформим всё одним заказом.": "Your cart is empty. Add cards from the catalog — we'll put everything in one order.",
+    "В избранном пока пусто": "No favorites yet", "Корзина пуста": "Your cart is empty",
+    "Добавь карточки из каталога — оформим всё одним заказом.": "Add cards from the catalog — we'll put everything in one order.",
     "Меньше": "Less", "Больше": "More", "Больше 50 одинаковых карточек в один заказ не добавить": "You can't add more than 50 of the same card to one order",
     "Текст заказа скопирован — вставь его в чат": "Order text copied — paste it into the chat",
     "Открываю Telegram — опиши заказ в чате": "Opening Telegram — describe your order in the chat",
@@ -195,7 +196,8 @@
     "Доставка Европочтой — 7 BYN, итого уже в заказе": "Delivery by Evropochta — 7 BYN, already in the order total", "Карточка": "Card", "Версия": "Version", "Количество": "Quantity", "Сумма": "Total",
     "Всего карточек": "Total cards", "Фото": "Photos", "Фраза": "Phrase", "Акция 4+1": "4+1 deal", "Акция 2+1": "2+1 deal",
     "Акция «Вся серия»": "Whole series deal", "Своя фраза вместо фразы с карточки": "Own phrase instead of the card's",
-    "Фраза на карточке": "Phrase on the card",
+    "Фраза на карточке": "Phrase on the card", "не указано": "not specified",
+    "свой — фото приложено к заказу последним": "your own — the photo is attached to the order",
     "Как к тебе обращаться": "What should we call you", "Имя": "Name", "Где тебе написать *": "Where should we message you *",
     "Ник в Telegram *": "Telegram username *", "Ник в TikTok *": "TikTok username *", "Ник в Instagram *": "Instagram username *",
     "Номер WhatsApp *": "WhatsApp number *", "Номер телефона *": "Phone number *", "Телефон": "Phone",
@@ -348,8 +350,13 @@
     [/^(.+), (.+), (обычная|особая|бонус|бонусная)$/, (m, c, u, r) => `${c}, ${u}, ${rar(r)}`],
     [/^(.+), (обычная|особая|бонус|бонусная)$/, (m, c, r) => `${c}, ${rar(r)}`],
     [/^(.+), (.+) \((обычная|особая|бонус|бонусная)\)$/, (m, c, u, r) => `${c}, ${u} (${rar(r)})`],
+    [/^(.+) \((обычная|особая|бонус|бонусная)\)$/, (m, c, r) => `${c} (${rar(r)})`],
+    [/^(\d+) карточ(?:ка|ки|ек) из серии бесплатно, (.+)$/, (m, n, p) => `${cards(n)} from the series free, ${p}`],
+    [/^(Корзина|Избранное), (\d+) карточ(?:ка|ки|ек)$/, (m, a, n) => `${DICT[a]}, ${cards(n)}`],
+    [/^рубашка коллекции «(.+)»$/, (m, x) => `${x} collection back`],
+    [/^как у серии «(.+)»$/, (m, x) => `same as the series: ${x}`],
     [/^Укажи, куда тебе написать: (.+)\.$/, (m, x) => {
-      const k = Object.keys(DICT).find((d) => d.toLowerCase() === `${x} *`);
+      const k = Object.keys(DICT).find((d) => d.toLowerCase() === `${x.toLowerCase()} *`);
       return `Tell us where to message you: ${k ? DICT[k].replace(" *", "") : x}.`;
     }],
     [/^(.+)\. Попробуй ещё раз или напиши нам в Telegram — текст заказа скопируем\.$/, (m, w) => `${DICT[w] || w}. Try again or message us on Telegram — we'll copy the order text.`],

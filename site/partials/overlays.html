@@ -39,7 +39,7 @@
 
 <!-- Уходит с сайта, а в корзине карточки: «Оформить?» — да (оформление) или нет (корзина очищается) -->
 <div class="leave" id="leaveModal" hidden>
-  <div class="leave__box" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+  <div class="leave__box" role="dialog" aria-modal="true" aria-labelledby="leaveTitle" tabindex="-1">
     <button type="button" class="lightbox__close leave__close" data-leave="stay" aria-label="Продолжить покупки"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="leave__cards" id="leaveCards"></div>
     <h3 id="leaveTitle">В корзине остался заказ</h3>
@@ -53,7 +53,7 @@
 
 <!-- Окно карточки: карусель карточек серии, покупка, о персонаже, другие коллекции -->
 <div class="lightbox" id="lightbox" hidden>
-  <div class="lightbox__inner" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="lightbox__inner" role="dialog" aria-modal="true" aria-labelledby="lbTitle" tabindex="-1">
     <button type="button" class="lightbox__close" aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="lightbox__card lb-stage">
       <button type="button" class="lb-side lb-side--prev" id="lbPrevCard" aria-label="Предыдущая карточка"><img alt=""></button>
@@ -65,8 +65,8 @@
     </div>
     <div class="lb-col">
       <div class="lightbox__meta">
-        <div class="lb-top"><span class="lb-uni" id="lbUni"></span><span class="lb-num" id="lbNum"></span><span class="lb-stock" id="lbStock"></span></div>
-        <h3 id="lbTitle"></h3>
+        <div class="lb-top"><span class="lb-uni" id="lbUni"></span><span class="lb-stock" id="lbStock"></span></div>
+        <div class="lb-head"><h3 id="lbTitle"></h3><span class="lb-num" id="lbNum"></span></div>
         <div class="seg seg--sm" id="lbRarity"></div>
         <div class="lb-buy">
           <div class="lb-buy__price"><b id="lbTotal"></b><span class="note" id="lbUnit"></span></div>
@@ -85,7 +85,7 @@
         </div>
         <div class="lb-links">
           <button type="button" class="tool" id="lbTurn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14a4 4 0 0 1 0 8h-2M17 20l4-4-4-4M21 16H7"/></svg>Обратная сторона</button>
-          <button type="button" class="tool" id="lbWant"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3.5-5-1.5S10 7 12 7c2 0 5-.5 5-1.5S13.5 4 12 7"/></svg>В подарок или настроить</button>
+          <button type="button" class="tool" id="lbWant"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Настроить</button>
         </div>
       </div>
       <section class="lb-about" id="lbAbout" hidden>
@@ -102,8 +102,9 @@
 
 <!-- Оформление заказа -->
 <div class="omodal" id="orderModal" hidden>
-  <form class="omodal__box" id="orderForm" role="dialog" aria-modal="true" aria-labelledby="omTitle" novalidate>
+  <div class="omodal__box" role="dialog" aria-modal="true" aria-labelledby="omTitle" tabindex="-1">
     <button type="button" class="lightbox__close" data-oclose aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <form id="orderForm" novalidate>
     <div class="omodal__step" id="omForm">
       <h3 id="omTitle">Оформление заказа</h3>
       <dl class="omodal__lines" id="omLines"></dl>
@@ -135,13 +136,13 @@
         <input type="checkbox" id="omConsent">
         <span>Согласен(на), что вы используете имя и контакт только чтобы связаться со мной по этому заказу — <a href="privacy" target="_blank">политика конфиденциальности</a></span>
       </label>
-      <p class="omodal__err" id="omErr" hidden></p>
+      <p class="omodal__err" id="omErr" role="alert" hidden></p>
       <button type="submit" class="btn btn--full" id="omSubmit">Отправить заказ</button>
       <button type="button" class="omodal__alt" id="omAlt">или написать нам в Telegram самому</button>
     </div>
     <div class="omodal__step omodal__done" id="omDone" hidden>
       <div class="omodal__ok"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
-      <h3>Заказ отправлен!</h3>
+      <h3 tabindex="-1">Заказ отправлен!</h3>
       <p>Мы уже получили его и скоро напишем тебе, чтобы согласовать детали и оплату.</p>
       <div class="omodal__push" id="omPush" hidden>
         <p>Сообщим, когда отправим заказ или если не сможем тебя найти:</p>
@@ -150,7 +151,8 @@
       </div>
       <button type="button" class="btn btn--full" data-oclose>Отлично</button>
     </div>
-  </form>
+    </form>
+  </div>
 </div>
 
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>

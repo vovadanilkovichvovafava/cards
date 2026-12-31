@@ -3022,6 +3022,383 @@ html[lang="en"] .seo-about { display: none; }
 
 /* >>> UI: кнопки, поля, шапка, окна, корзина, конструктор >>> */
 
+/* ---- Окна: открывшись, окно само берёт фокус — рамка вокруг всего окна при этом не нужна */
+.lightbox__inner:focus, .omodal__box:focus, .omodal__done h3:focus { outline: none; }
+
+/* ---- Кнопки, поля, переключатели: две высоты (44 и 36), одно скругление.
+   Сплошной красный — у главной кнопки и у переключателя; выбор из многих — красная рамка и лёгкая подкраска */
+:focus-visible { outline-width: 2px; outline-offset: 2px; }
+.btn { min-height: var(--h-m); padding: var(--s-2) var(--s-4); border-radius: var(--r-m); line-height: 1.25; }
+.btn:hover { background: var(--hot); }
+.btn--ghost:hover { background: rgba(216, 17, 47, .1); }
+.btn--sm { min-height: var(--h-s); padding: var(--s-1) var(--s-3); font-size: var(--fd-xs); }
+
+.seg { flex-wrap: nowrap; gap: var(--s-1); padding: var(--s-1); border-radius: var(--r-m); background: var(--well); overflow: visible; }
+.seg button { position: relative; min-width: 0; min-height: calc(var(--h-m) - 10px); padding: var(--s-1) var(--s-2); border-radius: var(--r-s); background: none; font-size: var(--fd-xs); line-height: 1.2; }
+.seg button + button { border-left: 0; }
+.seg button:disabled { background: none; color: rgba(143, 134, 137, .5); }
+
+.chip { min-height: var(--h-s); padding: 3px 14px 3px 3px; border-radius: var(--r-pill); font: 600 var(--fs-s)/1.2 var(--body); }
+.chip:hover { border-color: rgba(255, 255, 255, .3); }
+.chip.is-on, .cpick button.is-on, .dpick button.is-on { border-color: var(--red); background: rgba(216, 17, 47, .18); color: var(--text); box-shadow: none; }
+
+.qty { border-radius: var(--r-m); background: var(--well); }
+.qty button { width: 42px; height: 42px; background: none; color: var(--grey); line-height: 1; }
+.qty button:hover { color: var(--text); }
+.qty output { min-width: 32px; background: none; border-inline: 0; font-size: var(--fd-m); line-height: 42px; }
+.qty.qty--sm button { width: 34px; height: 34px; }
+.qty.qty--sm output { min-width: 28px; font-size: var(--fd-s); line-height: 34px; }
+
+.tool { min-height: var(--h-s); padding: var(--s-1) var(--s-3); border-radius: var(--r-m); font-size: var(--fd-xs); line-height: 1.2; justify-content: center; }
+.tool:hover { border-color: rgba(255, 255, 255, .3); }
+
+.input { gap: var(--s-2); margin-top: var(--s-4); }
+.input span, .input__label { font-size: var(--fs-s); font-weight: 600; }
+.input__label { margin: var(--s-4) 0 var(--s-2); }
+.input input, .input textarea, .input select { min-height: var(--h-m); padding: 9px 14px; border-radius: var(--r-m); line-height: 1.4; transition: border-color var(--t-1), box-shadow var(--t-1); }
+.input input::placeholder, .input textarea::placeholder { color: var(--grey); opacity: .85; }
+.input input:hover, .input textarea:hover, .input select:hover { border-color: rgba(255, 255, 255, .2); }
+.input input:focus, .input textarea:focus, .input select:focus, .input .is-bad { outline: none; border-color: var(--hot); box-shadow: 0 0 0 3px rgba(216, 17, 47, .22); }
+
+/* Палец: сама кнопка 36, а зона нажатия — 44 */
+@media (pointer: coarse) {
+  .chip { min-height: calc(var(--h-s) + var(--s-1)); }
+  .btn--sm, .tool, .icon-btn, .heart, .lang-sw button, .soc, .burger, .edit-hint, .phrase__chip, .cropper__slots button { position: relative; }
+  .btn--sm::before, .tool::before, .icon-btn::before, .heart::before, .lightbox__close::before, .seg button::before, .lang-sw button::before, .soc::before, .burger::before, .region button::before, .edit-hint::before, .phrase__chip::before, .cropper__slots button::before { content: ""; position: absolute; inset: calc((var(--h-s) - var(--h-m)) / 2); }
+  .seg button::before, .lang-sw button::before, .region button::before { inset-inline: 0; }
+  .search input { height: var(--h-m); }
+}
+/* 320 px: в Unbounded «Персонаж аниме» и «Я / друг по фото» рядом не помещаются */
+@media (max-width: 360px) { .seg button { padding-inline: 2px; font: 600 var(--fs-xs)/1.2 var(--body); } }
+
+/* ---- Форма заказа: чек */
+.omodal__lines { gap: var(--s-2); margin: 0; padding: var(--s-4); border-radius: var(--r-m); font-size: var(--fs-s); line-height: 1.35; }
+/* Две колонки делят строку сами: короткая берёт своё, длинное название переносится, цена остаётся целой */
+.omodal__lines div { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: baseline; gap: var(--s-4); }
+.omodal__lines dt { font-family: var(--body); overflow-wrap: anywhere; }
+.omodal__lines .is-item dt { color: var(--text); }
+.omodal__lines .is-total { margin-top: var(--s-1); padding-top: var(--s-3); border-top: 1px dashed rgba(143, 134, 137, .5); }
+.omodal__lines .is-total dt { font: 600 var(--fd-m)/1 var(--display); }
+.omodal__lines .is-total dd { font-size: var(--fd-l); font-weight: 700; }
+
+/* ---- Форма заказа (и редактор карточки — то же окно): заголовок с крестиком всегда на виду, под ним ничего не прячется */
+.omodal > .omodal__box { --pad: var(--s-5); padding: 0 var(--pad) var(--s-5); border: 1px solid var(--line); border-radius: var(--r-l); scroll-padding-block: 76px var(--s-4); }
+.omodal h3 { font-size: clamp(var(--fd-m), 5vw, var(--fd-l)); line-height: 1.2; }
+.omodal :is(#omTitle, #ceTitle) { position: sticky; top: 0; z-index: 2; margin: 0 calc(-1 * var(--pad)); padding: 20px 64px var(--s-3) var(--pad); background: var(--paper); }
+/* Высоту в потоке крестик не занимает: стоит поверх полосы заголовка */
+.omodal__box > .lightbox__close { position: sticky; top: var(--s-3); right: auto; float: right; margin: var(--s-3) calc(var(--s-3) - var(--pad)) -50px 0; }
+
+.dpick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.dpick button { grid-template-rows: auto 1fr auto; gap: var(--s-1); padding: var(--s-3) var(--s-2) var(--s-3) var(--s-3); border-radius: var(--r-m); }
+.dpick b, .dpick em { font-size: var(--fs-s); line-height: 1.2; }
+.dpick em { margin: var(--s-1) 0 0; }
+.dpick button.is-on small { color: inherit; opacity: .75; }
+.dpick button:hover, .cpick button:hover { border-color: rgba(255, 255, 255, .3); }
+.dpick__note { margin: 0; line-height: 1.4; }
+.cpick, .omodal .cpick { gap: var(--s-2); }
+.cpick button { min-height: var(--h-m); border-radius: var(--r-m); font: 600 var(--fs-s)/1.2 var(--body); }
+
+.consent { gap: var(--s-3); margin-top: var(--s-4); line-height: 1.45; }
+.consent input { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin: 0; border: 1px solid rgba(143, 134, 137, .7); border-radius: calc(var(--r-s) - 2px); background: var(--well) center / 16px no-repeat; cursor: pointer; transition: border-color var(--t-1), background-color var(--t-1), box-shadow var(--t-1); }
+.consent:hover input { border-color: var(--text); }
+.consent input:checked { border-color: var(--red); background-color: var(--red); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.consent input.is-bad { border-color: var(--hot); box-shadow: 0 0 0 3px rgba(216, 17, 47, .22); }
+
+.omodal__err { margin: var(--s-2) 0 0; padding: var(--s-2) var(--s-3); border: 0; border-radius: var(--r-s); background: rgba(216, 17, 47, .16); font-size: var(--fs-s); line-height: 1.4; }
+.omodal .btn { margin-top: var(--s-4); }
+.omodal__alt { margin-top: var(--s-1); padding-block: var(--s-3); }
+
+.omodal__done { padding-top: var(--s-7); }
+.omodal__done h3 { margin: 0 0 var(--s-2); }
+.omodal__done p { font-size: var(--fs-m); line-height: 1.5; text-wrap: balance; }
+.omodal__done .btn { margin-top: var(--s-5); }
+.omodal__push { margin: var(--s-5) 0 0; padding: var(--s-4); border: 0; border-radius: var(--r-m); background: var(--well); }
+.omodal__push p { margin: 0; font-size: var(--fs-s); }
+.omodal__push .btn { margin-top: var(--s-3); }
+.omodal__push .btn + .btn { margin-top: var(--s-2); }
+.omodal__push + .btn { margin-top: var(--s-4); }
+.omodal__tg:hover { background: #2aabee; box-shadow: 0 0 0 3px rgba(42, 171, 238, .3); }
+
+/* На телефоне окно — лист снизу */
+@media (max-width: 600px) {
+  .omodal > .omodal__box { --pad: var(--s-4); padding-bottom: calc(var(--s-4) + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: var(--r-l) var(--r-l) 0 0; }
+}
+@media (max-width: 360px) { .dpick button { padding-inline: var(--s-2) var(--s-1); } }
+
+/* ---- Окно карточки: верхняя строка не ломается, кнопки в ряд одного роста */
+/* Крестик не уезжает при прокрутке: на компьютере стоит справа от панели, на телефоне — на своей полосе (ниже, в @media) */
+.lightbox__inner { max-width: calc(100% - 2 * var(--h-m)); }
+.lb-stage { grid-area: 1 / 1; }
+.lb-col { grid-area: 1 / 2; }
+.lightbox:has(.lightbox__meta) .lightbox__inner > .lightbox__close { position: sticky; grid-area: 1 / 1 / -1 / -1; place-self: start end; top: var(--s-5); right: auto; margin-right: calc(-1 * (var(--h-s) + var(--s-3))); z-index: 6; }
+.lb-top { flex-wrap: nowrap; justify-content: space-between; gap: var(--s-2); }
+.lb-top .lb-uni { font-size: var(--fs-xs); }
+.lb-stock { display: inline-flex; align-items: center; gap: var(--s-2); flex: none; margin: 0; padding: 0; border: 0; font: 600 var(--fs-xs) var(--body); white-space: nowrap; }
+.lb-stock::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.lb-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+.lb-num { padding: 0; border: 0; white-space: nowrap; }
+
+.lb-cta { gap: var(--s-2); grid-auto-columns: var(--h-m); }
+.lb-cta .heart--lg { width: 100%; height: var(--h-m); border-color: rgba(255, 255, 255, .14); border-radius: var(--r-m); color: var(--text); }
+.lb-cta .heart--lg:hover { border-color: rgba(255, 255, 255, .3); }
+.lb-cta .heart--lg.is-on, .lb-cta .lb-sound.is-playing { border-color: var(--red); background: rgba(216, 17, 47, .18); box-shadow: none; }
+.lb-cta .heart--lg.is-on { color: var(--hot); }
+.lb-cta .lb-sound[aria-pressed="false"] { color: var(--grey); }
+.lb-sound svg { width: 20px; height: 20px; }
+
+.lb-links { flex-wrap: nowrap; gap: var(--s-2); padding: 0; border: 0; }
+.lb-links .tool { flex: 1 1 auto; min-height: var(--h-s); padding: var(--s-1) var(--s-2); font-size: var(--fd-xs); white-space: nowrap; }
+
+.lb-about, .lb-others, .lightbox__meta { padding: var(--s-4); border-radius: var(--r-l); }
+
+@media (max-width: 860px) {
+  .lightbox__inner { max-width: none; grid-template-rows: auto auto; }
+  .lb-col { grid-area: 2 / 1; }
+  .lightbox:has(.lightbox__meta) .lightbox__inner > .lightbox__close { --top: calc(var(--s-2) + env(safe-area-inset-top)); top: var(--top); margin: var(--top) 0 0; }
+  .lightbox:has(.lightbox__meta) { background: var(--bg); }
+  /* Полоса с именем под крестиком: лежит за сценой с карточкой и показывается, когда сцена уехала вверх */
+  .lb-stage { z-index: 5; background-color: var(--bg); }
+  .lightbox__inner::before { content: attr(data-title); content: attr(data-title) / ""; --bar: calc(var(--h-l) + env(safe-area-inset-top)); grid-area: 2 / 1; position: sticky; top: 0; z-index: 4; box-sizing: border-box; height: var(--bar); margin: calc(-1 * var(--bar) - 12px) -12px 0; padding: env(safe-area-inset-top) 60px 0 var(--s-5); overflow: hidden; background: var(--bg); box-shadow: inset 0 -1px 0 var(--line); font: 600 var(--fd-m)/var(--h-l) var(--display); white-space: nowrap; text-overflow: ellipsis; }
+  .lb-buy .qty button { width: 42px; height: 42px; }
+  .lb-buy .qty output { line-height: 42px; }
+  .lb-col { width: 100%; max-width: 520px; justify-self: center; }
+}
+@media (max-width: 400px) { html[lang="en"] .lb-cta .btn { font-size: var(--fd-xs); } }
+@media (max-width: 360px) {
+  .lightbox__meta { padding-inline: var(--s-3); }
+  .lb-top .lb-uni { padding-inline: var(--s-2); font-size: 11px; }
+  .lb-stock { gap: var(--s-1); }
+  .lb-cta { grid-auto-columns: var(--h-s); gap: var(--s-1); }
+  .lb-cta .btn { padding-inline: 2px; }
+  .lb-links .tool { font: 600 var(--fs-xs) var(--body); }
+}
+
+/* ---- Окно карточки: «Другие коллекции» — список с полными названиями */
+.lb-kicker, .lb-kicker--big { font: 600 var(--fd-m)/1.2 var(--display); letter-spacing: 0; text-transform: none; color: var(--text); }
+.lb-kicker::before { flex: none; }
+.lb-others__head { gap: var(--s-2); }
+.lb-more { margin-block: calc(-1 * var(--s-2)); padding: 13px 0; border: 0; color: var(--grey); font-size: var(--fs-s); font-weight: 600; white-space: nowrap; }
+.lb-more:hover { color: var(--text); }
+.lb-others__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1) var(--s-2); margin-inline: calc(-1 * var(--s-2)); }
+.lb-oth { grid-template-columns: 44px minmax(0, 1fr); align-content: center; gap: 2px var(--s-3); padding: var(--s-2); border-radius: var(--r-m); transition: background var(--t-1); }
+.lb-oth:hover { background: var(--paper-2); }
+/* В двух файлах значков есть поля по краям: срезаем их у всех, тогда картинки одного размера */
+.lb-oth img { grid-row: 1 / span 2; align-self: center; width: 44px; height: 44px; clip-path: inset(6% round var(--r-s)); transform: scale(1.136); }
+.lb-oth b { display: block; align-self: end; overflow: visible; font: 600 var(--fs-s)/1.2 var(--body); }
+.lb-oth span { font-size: var(--fs-xs); line-height: 1.3; }
+@media (max-width: 360px) {
+  .lb-kicker, .lb-kicker--big { font-size: var(--fd-s); }
+  .lb-others__list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- Крестик: один вид у всех окон и панелей */
+.lightbox__close, .leave__close, .icon-btn[data-dclose] { width: var(--h-s); height: var(--h-s); border: 1px solid rgba(255, 255, 255, .1); background: var(--paper-2); color: var(--text); transition: border-color var(--t-1), background var(--t-1); }
+.lightbox__close:hover, .icon-btn[data-dclose]:hover { border-color: rgba(255, 255, 255, .35); background: var(--paper-2); box-shadow: none; }
+.lightbox__close .ico, .icon-btn[data-dclose] .ico { width: 16px; height: 16px; }
+
+/* ---- Панели: меню, избранное, корзина. Всё стоит по одной левой линии */
+.drawer__panel { --pad: var(--s-5); }
+.drawer__head { padding: var(--s-3) var(--s-3) var(--s-3) var(--pad); background: none; }
+.drawer__head h3 { font-size: var(--fd-l); }
+.drawer__foot { gap: var(--s-3); padding: var(--s-4) var(--pad) calc(var(--s-4) + env(safe-area-inset-bottom)); }
+.dlist { padding: 0 var(--pad); }
+
+/* Имя и крестик сверху, счётчик и цена снизу: строка ниже, а цена всегда у правого края */
+.ditem { grid-template: auto auto 1fr / 58px minmax(0, 1fr) auto; gap: 0 var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
+.ditem:last-child { border-bottom: 0; }
+.ditem__info, .ditem__act { display: contents; }
+.ditem__img { grid-area: 1 / 1 / 4 / 2; border-radius: var(--r-s); }
+.ditem__info b { grid-area: 1 / 2 / 2 / 4; padding: var(--s-1) var(--s-6) 0 0; font-size: var(--fd-m); line-height: 1.2; }
+.ditem__info span { grid-area: 2 / 2 / 3 / 4; padding-right: var(--s-6); font-size: var(--fs-s); line-height: 1.35; }
+.ditem__info em { grid-area: 3 / 3; align-self: end; margin: var(--s-2) 0 0; font-size: var(--fd-m); line-height: var(--h-s); white-space: nowrap; }
+.ditem__act > :first-child { grid-area: 3 / 2; place-self: end start; margin-top: var(--s-2); }
+.ditem__act > :last-child { grid-area: 1 / 3 / 3 / 4; place-self: start end; margin: -2px -10px 0 0; width: var(--h-s); height: var(--h-s); }
+.ditem__act .icon-btn--sm { border-color: transparent; background: none; color: var(--grey); }
+.ditem__act .icon-btn--sm:hover { color: var(--text); box-shadow: none; }
+.ditem__act .btn { border: 1px solid rgba(255, 255, 255, .14); background: none; color: var(--text); box-shadow: none; }
+.ditem__act .btn:hover { border-color: var(--red); background: rgba(216, 17, 47, .1); }
+
+.cart-promo { padding: var(--s-2) var(--s-3); border-radius: var(--r-s); font-size: var(--fs-s); line-height: 1.4; }
+.cart-total b { font-size: var(--fd-l); }
+
+.dempty { gap: 0; justify-items: center; padding: 18vh var(--s-2) var(--s-5); text-align: center; }
+.dempty__slot { display: grid; place-items: center; width: 76px; aspect-ratio: var(--card-ratio); margin-bottom: var(--s-5); border: 1px dashed rgba(143, 134, 137, .6); border-radius: var(--r-s); background: var(--well); }
+.dempty__slot .ico { width: 24px; height: 24px; }
+#favList .dempty__slot { color: #ff3b55; }
+#cartList .dempty__slot { color: #3ee083; }
+.dempty b { font: 600 var(--fd-m)/1.3 var(--display); color: var(--text); }
+.dempty p { max-width: 28ch; margin: var(--s-2) 0 var(--s-5); font-size: var(--fs-m); line-height: 1.5; text-wrap: balance; }
+
+.menu { padding: var(--s-2) var(--pad); }
+.menu a { display: flex; align-items: center; gap: var(--s-2); min-height: var(--h-l); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); font-size: var(--fd-m); }
+.menu a:last-child { border-bottom: 0; }
+.menu a::before { content: ""; width: 3px; height: 14px; margin-left: -11px; background: var(--red); transform: skewX(-18deg); opacity: 0; transition: opacity var(--t-1); }
+.menu a:hover { color: var(--text); }
+.menu a:hover::before, .menu a[aria-current]::before { opacity: 1; }
+.menu__social { flex-wrap: nowrap; justify-content: space-between; gap: var(--s-2); }
+.menu__social .icon-btn--label { height: var(--h-s); padding: 0; gap: 6px; border: 0; background: none; font-size: var(--fs-s); }
+.menu__social .icon-btn--label:hover { box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
+.lang-sw button.is-on { background: rgba(255, 255, 255, .12); color: var(--text); }
+.drawer__foot .lang-sw { margin: 0; }
+@media (max-width: 860px) {
+  .drawer__panel { --pad: var(--s-4); }
+  .menu a { min-height: var(--h-m); }
+  .ditem .qty button { width: 40px; height: 40px; }
+  .ditem .qty output { line-height: 40px; }
+  #cartList em { line-height: 42px; }
+}
+/* 320 px: рядом со счётчиком должно хватить места и на «35 000 ₽» */
+@media (max-width: 340px) {
+  .ditem { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .ditem__img { width: 48px; }
+  .ditem .qty button { width: 36px; }
+  .ditem__info em { font-size: var(--fd-s); }
+}
+
+/* ---- Шапка: все кнопки одного размера, поиск в цветах сайта */
+.search, .region, .burger, .soc, .nav__social .sound-toggle, .icon-btn--fav, .icon-btn--cart { height: var(--h-s); }
+.burger, .soc, .nav__social .sound-toggle, .icon-btn--fav, .icon-btn--cart { width: var(--h-s); }
+.soc svg, .nav__social .sound-toggle svg, .icon-btn--fav .ico, .icon-btn--cart .ico { width: 18px; height: 18px; }
+.burger svg { width: 22px; height: 22px; }
+.region button { position: relative; height: 100%; }
+
+/* Поле занимает всю «таблетку», лупа лежит поверх: ткнуть можно и в неё */
+.search { gap: 0; padding: 0; }
+.search > .ico { flex: none; width: 16px; height: 16px; margin: 0 calc(-16px - var(--s-3)) 0 var(--s-3); pointer-events: none; }
+.search input { -webkit-appearance: none; appearance: none; padding: 0 0 0 calc(16px + var(--s-5)); border-radius: var(--r-pill); }
+.search:focus-within { border-color: var(--hot); box-shadow: 0 0 0 3px rgba(216, 17, 47, .22); }
+.search input::-webkit-search-cancel-button {
+  --x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+  -webkit-appearance: none; appearance: none; width: var(--h-s); height: var(--h-s); margin: 0; filter: none; cursor: pointer;
+  background: var(--grey); -webkit-mask: var(--x) center / 16px no-repeat; mask: var(--x) center / 16px no-repeat;
+}
+.search input::-webkit-search-cancel-button:hover { background: var(--text); }
+.search input:placeholder-shown::-webkit-search-cancel-button { display: none; }
+.search__res { top: calc(100% + var(--s-2)); left: -1px; right: -1px; border-radius: var(--r-m); }
+.sres { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); }
+.sres b { font-size: var(--fs-m); font-weight: 600; }
+.sres i, .sres img { border-radius: 4px; }
+.sres--none { gap: var(--s-3); padding: var(--s-4); }
+
+@media (max-width: 860px) {
+  /* Одинаковый шаг в обоих рядах: кнопки стоят ровно друг под другом */
+  .nav__social { gap: inherit; }
+  .nav__sep { display: none; }
+  .search__res { top: calc(100% + 2px); left: 0; right: 0; }
+}
+@media (max-width: 560px) {
+  /* Пока ищут, поле занимает весь ряд: иначе набранное слово не видно */
+  .nav__bar > .search:focus-within { grid-column: 1 / -1; z-index: 2; background: var(--paper); }
+}
+@media (max-width: 350px) {
+  .soc, .nav__social .sound-toggle { width: var(--s-5); border: 0; background: none; }
+  .nav__social { gap: var(--s-2); }
+  /* Слово «Поиск» не помещается — остаётся одна лупа по центру */
+  .search:not(:focus-within) input::placeholder { color: transparent; }
+  .search:not(:focus-within):has(:placeholder-shown) > .ico { margin: 0 -37px 0 21px; }
+}
+
+/* ---- Конструктор: ровный шаг между блоками, вселенные сеткой, названия целиком */
+.field .note { margin-top: var(--s-2); }
+.phrase { gap: 0; margin-top: var(--s-5); }
+.phrase .input__label { margin: var(--s-4) 0 var(--s-2); }
+.phrase .note { margin-top: var(--s-3); }
+.phrase__chips { gap: var(--s-2); }
+.phrase__chip { min-height: var(--h-s); padding: var(--s-1) var(--s-3); font-size: var(--fs-s); }
+.input textarea { display: block; resize: vertical; }
+
+@media (min-width: 861px) {
+  .field .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+  .field .chip { min-height: var(--h-m); padding: 5px var(--s-3) 5px 5px; gap: var(--s-2); border-radius: var(--r-m); text-align: left; }
+  .field .chip img { width: 32px; height: 32px; border-radius: var(--r-s); }
+}
+
+.pick__item { align-content: start; }
+.pick__name { line-height: 1.3; }
+/* «Другой» — строкой под героями, а не одинокой плиткой в новом ряду */
+#characterGrid .pick__item--other { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: var(--h-m); border: 1px dashed rgba(143, 134, 137, .6); border-radius: var(--r-m); transition: border-color var(--t-1), background var(--t-1); }
+#characterGrid .pick__item--other:hover { border-color: var(--text); }
+#characterGrid .pick__item--other.is-on { border: 1px solid var(--red); background: rgba(216, 17, 47, .18); }
+#characterGrid .pick__item--other .pick__img { width: auto; height: auto; aspect-ratio: auto; border: 0; background: none; box-shadow: none; overflow: visible; }
+#characterGrid .pick__item--other b { padding: 0; background: none; font-size: var(--fd-l); }
+
+.backs__item .pick__name { -webkit-line-clamp: 3; overflow-wrap: break-word; }
+@media (min-width: 561px) { .backs { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--s-3) var(--s-2); padding: 0; overflow: visible; } }
+@media (max-width: 560px) { .backs { padding-bottom: 0; } .backs__item { flex-basis: 92px; } .backs ~ .note { margin-top: var(--s-1); } }
+
+.upload { padding: var(--s-2); border-color: rgba(143, 134, 137, .6); border-radius: var(--r-m); }
+.upload:hover { border-color: var(--text); background: none; }
+.upload__img { border: 0; border-radius: var(--r-s); }
+.upload__img:empty::before { background: none; }
+.upload__txt { font-size: var(--fs-xs); }
+.upload__txt b { font-size: var(--fs-m); font-weight: 600; }
+
+/* Кадрирование и редактор на карточке */
+.cropper { margin-top: var(--s-3); padding: var(--s-4); border-radius: var(--r-m); }
+.cropper__head { flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
+.cropper__slots { gap: var(--s-1); }
+.cropper__slots button { min-height: var(--h-s); padding: 0 var(--s-3); font-weight: 600; white-space: nowrap; }
+.cropper__slots button.is-on { border-color: var(--red); background: rgba(216, 17, 47, .18); color: var(--text); }
+.cropper__body { grid-template-columns: 130px minmax(0, 1fr); gap: var(--s-4); }
+.cropper__zoom, .ceditor__zoom { gap: 0; min-width: 0; }
+.cropper__zoom input, .ceditor__zoom input { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: var(--h-s); margin: 0; background: none; cursor: pointer; }
+.cropper__zoom input::-webkit-slider-runnable-track, .ceditor__zoom input::-webkit-slider-runnable-track { height: 4px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .16); }
+.cropper__zoom input::-webkit-slider-thumb, .ceditor__zoom input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--red); }
+.cropper__zoom input::-moz-range-track, .ceditor__zoom input::-moz-range-track { height: 4px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .16); }
+.cropper__zoom input::-moz-range-thumb, .ceditor__zoom input::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--red); }
+@media (max-width: 560px) {
+  /* Подсказка во всю ширину, а не столбиком по слову */
+  .cropper__body { grid-template-columns: 110px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--s-3); }
+  .cropper__ctl { display: contents; }
+  .cropper__view { grid-row: 1 / 3; }
+  .cropper__ctl .note { grid-column: 1 / -1; order: 1; }
+  .cropper__ctl .tool { align-self: start; }
+}
+
+.mbar__thumb { border-radius: 4px; }
+.gift21 { border-radius: var(--r-m); }
+.gift21__title b, .summary__rows .is-promo b, .summary__rows .is-promo span { color: var(--text); }
+.gift21 select { -webkit-appearance: none; appearance: none; padding-right: var(--s-6); text-overflow: ellipsis;
+  background: linear-gradient(45deg, transparent 50%, var(--grey) 50%) right 19px center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, var(--grey) 50%) right 13px center / 6px 6px no-repeat, var(--well); }
+
+.edit-hint { min-height: var(--h-s); text-wrap: balance; }
+.ceditor__sub { font-size: var(--fs-s); }
+.ceditor__tabs { gap: var(--s-2); margin-bottom: var(--s-3); }
+.ceditor__tabs button { min-height: var(--h-m); border-radius: var(--r-m); }
+.ceditor__tabs button small { font-size: var(--fs-xs); opacity: 1; }
+.ceditor__tabs button.is-on { border-color: var(--red); background: rgba(216, 17, 47, .18); }
+.ceditor__tools { gap: var(--s-3); }
+
+@media (max-width: 360px) {
+  .preview__tools { flex-wrap: nowrap; }
+  .preview__tools .tool { font: 600 var(--fs-xs)/1.2 var(--body); white-space: nowrap; }
+  /* Мельче только подсказка: у самого поля остаётся 16 px, иначе iPhone увеличит страницу */
+  .ce-name::placeholder { font-size: .8em; }
+}
+
+/* ---- Форма отзыва */
+.rv-form, .rv-done { padding: var(--s-5); border-radius: var(--r-l); }
+.rv-form__title { margin: 0; font-size: var(--fd-m); }
+.rv-form .btn { margin-top: var(--s-4); }
+.rv-rate { gap: 0; margin: -6px 0 -6px calc(-1 * var(--s-2)); }
+.rv-form #rvErr { margin-top: var(--s-3); }
+.rv-up { border-color: rgba(143, 134, 137, .6); border-radius: var(--r-m); }
+.rv-up:hover, .rv-up:focus-within { border-color: var(--text); }
+.rv-thumb { border-radius: var(--r-s); }
+.rv-thumb button::before { content: ""; position: absolute; inset: -3px -3px -13px -13px; }
+.rv-done { padding-block: var(--s-4); outline: 0; }
+@media (max-width: 860px) { .rv-form, .rv-done { padding: var(--s-4); } }
+
+/* ---- «В корзине остался заказ» и короткие сообщения: тот же вид, что у остальных окон */
+.leave__box { gap: var(--s-2); padding: var(--s-6) var(--s-5) var(--s-4); border-color: var(--line); border-radius: var(--r-l); box-shadow: none; outline: 0; }
+.leave__close { top: var(--s-3); right: var(--s-3); }
+.leave__cards { margin-bottom: var(--s-3); }
+.leave h3 { font-size: var(--fd-l); line-height: 1.2; text-wrap: balance; }
+.leave__q { margin: var(--s-2) 0 var(--s-1); font-weight: 600; }
+.leave__stay { min-height: var(--h-m); margin: 0 0 calc(-1 * var(--s-2)); padding: 0; font-size: var(--fs-s); }
+.toast { width: max-content; max-width: calc(100vw - var(--s-6)); padding: var(--s-3) var(--s-4); border: 1px solid rgba(255, 255, 255, .14); border-radius: var(--r-m); background: var(--paper-2); font: 600 var(--fs-m)/1.35 var(--body); text-align: center; text-wrap: balance; }
+@media (max-width: 360px) { .leave__cards i { width: 56px; } }
+
 /* <<< UI <<< */
 
 

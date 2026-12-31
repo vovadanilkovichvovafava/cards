@@ -2743,6 +2743,22 @@ html[lang="en"] .seo-about { display: none; }
 }
 
 /* >>> ДИЗАЙН: страницы, заголовки, сетки, подвал >>> */
+/* --- Заголовки, текст, ритм --- */
+/* Unbounded остаётся у заголовков, цен и кнопок. Имена в списках, вопросы и ссылки — Golos:
+   когда жирным капителем набрано всё, главного не видно */
+.h2 { font-size: var(--fd-xl); font-weight: 600; line-height: 1.15; }
+.h2::after { margin-top: var(--s-3); }
+.newc b, .work__meta b, .promo__col b, .faq summary, .about b, .sechead__more { font-family: var(--body); font-weight: 600; font-size: var(--fs-m); letter-spacing: 0; }
+.newc > span:last-child, .work__meta span, .promo__col small { font-size: var(--fs-s); }
+/* Под красной чертой всегда одно расстояние: блок — 24, строка текста — 16 (остальное добирает её интерлиньяж) */
+.wrap > .h2 + *, .wrap > .sechead + * { margin-top: var(--s-5); }
+.wrap > .h2 + p, .wrap > .h2 + .faq { margin-top: var(--s-4); }
+.sub { margin: var(--s-4) 0 var(--s-6); font-size: var(--fs-l); line-height: 1.5; }
+.section { padding-block: var(--s-8); }
+@media (max-width: 860px) {
+  .section { padding-block: var(--s-6); }
+  .sub { margin-bottom: var(--s-5); font-size: var(--fs-m); }
+}
 
 /* <<< ДИЗАЙН <<< */
 

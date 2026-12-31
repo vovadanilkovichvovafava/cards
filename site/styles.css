@@ -2786,7 +2786,7 @@ html[lang="en"] .seo-about { display: none; }
 .input input, .input textarea, .input select { min-height: var(--h-m); padding: 9px 14px; border-radius: var(--r-m); line-height: 1.4; transition: border-color var(--t-1), box-shadow var(--t-1); }
 .input input::placeholder, .input textarea::placeholder { color: var(--grey); opacity: .85; }
 .input input:hover, .input textarea:hover, .input select:hover { border-color: rgba(255, 255, 255, .2); }
-.input input:focus, .input textarea:focus, .input select:focus, .input input.is-bad { outline: none; border-color: var(--hot); box-shadow: 0 0 0 3px rgba(216, 17, 47, .22); }
+.input input:focus, .input textarea:focus, .input select:focus, .input .is-bad { outline: none; border-color: var(--hot); box-shadow: 0 0 0 3px rgba(216, 17, 47, .22); }
 
 /* Палец: сама кнопка 36, а зона нажатия — 44 */
 @media (pointer: coarse) {
@@ -3103,6 +3103,29 @@ html[lang="en"] .seo-about { display: none; }
   /* Мельче только подсказка: у самого поля остаётся 16 px, иначе iPhone увеличит страницу */
   .ce-name::placeholder { font-size: .8em; }
 }
+
+/* ---- Форма отзыва */
+.rv-form, .rv-done { padding: var(--s-5); border-radius: var(--r-l); }
+.rv-form__title { margin: 0; font-size: var(--fd-m); }
+.rv-form .btn { margin-top: var(--s-4); }
+.rv-rate { gap: 0; margin: -6px 0 -6px calc(-1 * var(--s-2)); }
+.rv-form #rvErr { margin-top: var(--s-3); }
+.rv-up { border-color: rgba(143, 134, 137, .6); border-radius: var(--r-m); }
+.rv-up:hover, .rv-up:focus-within { border-color: var(--text); }
+.rv-thumb { border-radius: var(--r-s); }
+.rv-thumb button::before { content: ""; position: absolute; inset: -3px -3px -13px -13px; }
+.rv-done { padding-block: var(--s-4); outline: 0; }
+@media (max-width: 860px) { .rv-form, .rv-done { padding: var(--s-4); } }
+
+/* ---- «В корзине остался заказ» и короткие сообщения: тот же вид, что у остальных окон */
+.leave__box { gap: var(--s-2); padding: var(--s-6) var(--s-5) var(--s-4); border-color: var(--line); border-radius: var(--r-l); box-shadow: none; outline: 0; }
+.leave__close { top: var(--s-3); right: var(--s-3); }
+.leave__cards { margin-bottom: var(--s-3); }
+.leave h3 { font-size: var(--fd-l); line-height: 1.2; text-wrap: balance; }
+.leave__q { margin: var(--s-2) 0 var(--s-1); font-weight: 600; }
+.leave__stay { min-height: var(--h-m); margin: 0 0 calc(-1 * var(--s-2)); padding: 0; font-size: var(--fs-s); }
+.toast { width: max-content; max-width: calc(100vw - var(--s-6)); padding: var(--s-3) var(--s-4); border: 1px solid rgba(255, 255, 255, .14); border-radius: var(--r-m); background: var(--paper-2); font: 600 var(--fs-m)/1.35 var(--body); text-align: center; text-wrap: balance; }
+@media (max-width: 360px) { .leave__cards i { width: 56px; } }
 
 /* <<< UI <<< */
 

@@ -39,7 +39,7 @@
 
 <!-- Уходит с сайта, а в корзине карточки: «Оформить?» — да (оформление) или нет (корзина очищается) -->
 <div class="leave" id="leaveModal" hidden>
-  <div class="leave__box" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+  <div class="leave__box" role="dialog" aria-modal="true" aria-labelledby="leaveTitle" tabindex="-1">
     <button type="button" class="lightbox__close leave__close" data-leave="stay" aria-label="Продолжить покупки"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="leave__cards" id="leaveCards"></div>
     <h3 id="leaveTitle">В корзине остался заказ</h3>

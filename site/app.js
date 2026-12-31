@@ -1911,7 +1911,7 @@
     leave.hidden = false;
     document.body.style.overflow = "hidden";
     track("leave", { act: "shown", by: byBack ? "back" : "exit", total: money(cartSum().total) });
-    setTimeout(() => leave.querySelector("[data-leave=yes]").focus(), 50);
+    setTimeout(() => leave.querySelector(".leave__box").focus(), 50);
     return true;
   }
   leave?.addEventListener("click", (e) => {
@@ -2293,15 +2293,23 @@
       });
       $("#rvRate").addEventListener("click", (e) => {
         const b = e.target.closest("[data-r]");
-        if (b) rating = +b.dataset.r, paint(rating);
+        if (b) rating = +b.dataset.r, paint(rating), err("");
       });
       $("#rvRate").addEventListener("mouseover", (e) => { const b = e.target.closest("[data-r]"); if (b) paint(+b.dataset.r); });
       $("#rvRate").addEventListener("mouseleave", () => paint(rating));
+      // Ошибка встаёт под своё поле и уходит, как только его начали исправлять
       const err = (msg, el) => {
-        $("#rvErr").textContent = msg;
-        $("#rvErr").hidden = !msg;
+        const p = $("#rvErr"), box = el && el.closest(".input");
+        p.textContent = msg;
+        p.hidden = !msg;
+        [$("#rvName"), $("#rvText")].forEach((f) => {
+          f.classList.toggle("is-bad", f === el);
+          f.setAttribute("aria-invalid", f === el);
+        });
+        if (msg) box ? box.after(p) : $("#rvSubmit").before(p);
         if (el) el.focus();
       };
+      $("#rvForm").addEventListener("input", (e) => e.target.classList.contains("is-bad") && err(""));
       $("#rvForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = $("#rvName").value.trim(), text = $("#rvText").value.trim();
@@ -2343,6 +2351,7 @@
           $("#rvDoneText").textContent = d.status === "pending"
             ? "Он появится на сайте после проверки — обычно в течение дня."
             : "Он уже на сайте — смотри ниже.";
+          $("#rvDone").focus(); // форма исчезла — показываем «Спасибо», а не случайное место списка
           loadReviews(true);
         } catch (ex) {
           err(ex instanceof TypeError ? "Нет связи с сервером" : ex.message);

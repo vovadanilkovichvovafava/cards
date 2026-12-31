@@ -2760,6 +2760,20 @@ html[lang="en"] .seo-about { display: none; }
   .sub { margin-bottom: var(--s-5); font-size: var(--fs-m); }
 }
 
+/* --- Первый экран --- */
+/* Название серии лежит под карточками, а не за ними: там его середину всегда закрывала центральная.
+   Заливка цветом фона прячет внутренние линии контура (у вариативного шрифта буквы сложены из кусков) */
+.hero__mark {
+  top: auto; bottom: 6px; padding-inline: .08em; font: 800 min(116px, calc(min(1180px, 100vw - 64px) / (var(--len, 8) * .96)))/112px var(--display); letter-spacing: .02em;
+  color: var(--bg); -webkit-text-stroke: clamp(1.6px, .021em, 2.4px) color-mix(in srgb, var(--acc) 88%, white); paint-order: stroke fill; opacity: .9;
+  -webkit-mask: linear-gradient(#000 35%, rgba(0, 0, 0, .3)); mask: linear-gradient(#000 35%, rgba(0, 0, 0, .3));
+}
+@media (min-width: 861px) { .cf__label { visibility: hidden; } }   /* на компьютере её роль у большой надписи */
+.hero__custom { margin-top: var(--s-4); min-height: var(--h-l); }
+.hero__short { display: none; }
+@media (max-width: 860px) { .cf__track { padding-bottom: calc(var(--cw) * .4); } .cf__label { left: -35%; right: -35%; bottom: calc(var(--cw) * -.29); line-height: 1.25; text-wrap: balance; } .hero > .wrap { padding-bottom: var(--s-5); } }
+@media (max-width: 479px) { .hero__full { display: none; } .hero__short { display: inline; } .hero__custom { margin-top: var(--s-3); } }
+
 /* --- Акции: предложения рядом по своей высоте, серии — отдельным блоком во всю ширину --- */
 .promos { display: flex; flex-wrap: wrap; gap: var(--s-4); }
 .promo { flex: 1 1 340px; min-width: 0; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: var(--s-2) var(--s-5); padding: var(--s-5);

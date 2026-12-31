@@ -175,7 +175,8 @@
     "Другие коллекции": "Other collections", "Смотреть все →": "See all →", "за 1 штуку": "per card",
     // Избранное и корзина
     "Открыть каталог": "Open catalog", "Нажми на сердечко у карточки — она сохранится здесь.": "Tap the heart on a card — it will be saved here.",
-    "Корзина пуста. Добавь карточки из каталога — оформим всё одним заказом.": "Your cart is empty. Add cards from the catalog — we'll put everything in one order.",
+    "В избранном пока пусто": "No favorites yet", "Корзина пуста": "Your cart is empty",
+    "Добавь карточки из каталога — оформим всё одним заказом.": "Add cards from the catalog — we'll put everything in one order.",
     "Меньше": "Less", "Больше": "More", "Больше 50 одинаковых карточек в один заказ не добавить": "You can't add more than 50 of the same card to one order",
     "Текст заказа скопирован — вставь его в чат": "Order text copied — paste it into the chat",
     "Открываю Telegram — опиши заказ в чате": "Opening Telegram — describe your order in the chat",

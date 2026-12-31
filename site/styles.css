@@ -2760,6 +2760,36 @@ html[lang="en"] .seo-about { display: none; }
   .sub { margin-bottom: var(--s-5); font-size: var(--fs-m); }
 }
 
+/* --- Акции: предложения рядом по своей высоте, серии — отдельным блоком во всю ширину --- */
+.promos { display: flex; flex-wrap: wrap; gap: var(--s-4); }
+.promo { flex: 1 1 340px; min-width: 0; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: var(--s-2) var(--s-5); padding: var(--s-5);
+  border-radius: var(--r-l); background: radial-gradient(90% 130% at 0 0, rgba(216, 17, 47, .16), transparent 70%), var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.promo > * { grid-column: 2; }
+.promo > .promo__tag { grid-area: 1 / 1 / -1; font-size: var(--fd-xl); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.promo h3 { font-size: var(--fd-l); text-wrap: balance; }
+.promo p { margin: 0 0 var(--s-2); font-size: var(--fs-m); line-height: 1.5; max-width: 60ch; }
+.promo--sets { flex-basis: 100%; grid-template: none; background: none; box-shadow: none; padding: var(--s-5) 0 0; }
+.promo--sets > * { grid-column: auto; }
+.promo--sets > .promo__tag { grid-area: auto; font-size: var(--fd-xs); letter-spacing: .06em; }
+.promo__cols { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 var(--s-5); margin: 0; }
+.promo__col { grid-template-columns: 48px minmax(0, 1fr) auto 12px; gap: var(--s-3); padding: var(--s-3) 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.promo__col img { width: 48px; height: 48px; border-radius: var(--r-s); }
+.promo__col b { line-height: 1.25; }
+.promo__col em { font-weight: 600; font-size: var(--fd-m); gap: 2px; }
+.promo__col em s { font-size: var(--fs-xs); }
+.promo__col::after { font: 500 20px/1 var(--body); justify-self: end; margin-top: -3px; }
+.promo__col:hover { border-color: var(--line); background: none; }
+.promo__col:hover::after { color: var(--hot); }
+@media (max-width: 560px) {
+  .promo { gap: var(--s-3) var(--s-4); padding: var(--s-4); }
+  .promo > .promo__tag { grid-row: 1; align-self: center; }
+  .promo h3 { font-size: var(--fd-m); align-self: center; }
+  .promo > p, .promo > .btn { grid-column: 1 / -1; }
+  .promo p { margin: 0; }
+  .promo--sets { gap: var(--s-2); padding: var(--s-5) 0 0; }
+  .promo--sets h3 { font-size: var(--fd-l); }
+}
+
 /* <<< ДИЗАЙН <<< */
 
 

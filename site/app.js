@@ -2129,7 +2129,7 @@
       return { n, discount: units.slice(0, n).reduce((a, v) => a + v, 0) };
     };
     $("#promos").innerHTML = CONFIG.promos.map((p) => `
-      <div class="promo"><span class="promo__tag">${esc(p.tag || "Акция")}</span><h3>${esc(p.title)}</h3><p>${esc(p.text || "")}</p>
+      <div class="promo${p.action === "buycollection" ? " promo--sets" : ""}"><span class="promo__tag">${esc(p.tag || "Акция")}</span><h3>${esc(p.title)}</h3><p>${esc(p.text || "")}</p>
         ${p.action === "buycollection" ? `<div class="promo__cols">${colSets.map((x) => `
             <button type="button" class="promo__col" data-buycol="${x.u.id}">
               <img src="${x.u.icon}" alt="" width="40" height="40" loading="lazy">

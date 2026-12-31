@@ -437,6 +437,8 @@
   function toast(msg) {
     const t = $("#toast");
     t.textContent = msg;
+    // Место — один раз, при показе: закроют окно, и сообщение не перепрыгнет сверху вниз
+    t.classList.toggle("is-top", !!$(".lightbox:not([hidden]), .omodal:not([hidden])"));
     t.hidden = false;
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => (t.hidden = true), 3200);
@@ -1709,7 +1711,12 @@
   }
   let lbClosing = false;  // «Назад», который делает сам сайт, закрывая окно карточки, — это не уход с сайта
   // Кнопка «Назад» в браузере/на Android закрывает окно, а не уводит со страницы
-  addEventListener("popstate", () => { if (!lb.hidden) closeLightbox(true); });
+  addEventListener("popstate", (e) => {
+    if (lb.hidden) return;
+    closeLightbox(true);
+    // Жест «Назад» сам смахивает экран: окно под ним убираем сразу, а не гасим вторым разом
+    if (e.hasUAVisualTransition !== false) lb.getAnimations?.({ subtree: true }).forEach((a) => a.transitionProperty && a.finish());
+  });
 
   $("#lbRarity").addEventListener("click", (e) => {
     const b = e.target.closest("[data-r]");
@@ -1919,6 +1926,7 @@
     const b = e.target.closest("[data-leave]");
     if (!b && e.target !== leave) return;
     const act = b ? b.dataset.leave : "stay";
+    if (leave.hidden) return;  // окно ещё гаснет: второй Enter не должен ответить на вопрос ещё раз
     leave.hidden = true;
     document.body.style.overflow = "";
     track("leave", { act });
@@ -2237,12 +2245,13 @@
         if (!d.ok) throw new Error();
         sum(d);
         const html = d.items.map(rvItem).join("");
-        rvList.innerHTML = reset ? html : rvList.innerHTML + html;
+        if (reset) rvList.innerHTML = html;
+        else rvList.insertAdjacentHTML("beforeend", html);  // уже показанные не пересоздаём: фото не мигают, видео не сбрасывается
         shown += d.items.length;
         if (!d.total) rvList.innerHTML = `<p class="rv-empty">Отзывов пока нет — будь первым, кто расскажет о своих карточках.</p>`;
         if (!home) $("#rvMore").hidden = shown >= d.total;
       } catch {
-        if (reset) rvList.innerHTML = `<p class="rv-empty">Не удалось загрузить отзывы. Обнови страницу чуть позже.</p>`;
+        if (reset) $("#rvSum").hidden = true, rvList.innerHTML = `<p class="rv-empty">Не удалось загрузить отзывы. Обнови страницу чуть позже.</p>`;
       }
     }
     loadReviews(true);

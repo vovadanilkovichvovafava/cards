@@ -2019,7 +2019,7 @@ h3, .step h3, .howp__txt h3, .promo h3, .col-tile__info b, .collection__head :is
   .tool, .seg button, .chip, .cpick button { font-size: 11px; }
 }
 /* «FLIP» прозрачный только внутри логотипа (там его красит градиент); в тексте — красный */
-:not(.logo) > .logo__accent { -webkit-text-fill-color: #ff2a45; color: #ff2a45; background: none; }
+:not(.logo) > .logo__accent { -webkit-text-fill-color: #ff1f3d; color: #ff1f3d; background: none; }
 /* Карточка спрятана внутри пака целиком; при открытии ровно выходит вверх из разорванного края */
 .col-tile.pack > img.pack__card {
   inset: auto; left: 15%; top: 13%; width: 70%; height: auto; z-index: 1; opacity: 0;
@@ -2808,7 +2808,7 @@ html[lang="en"] .seo-about { display: none; }
 .promo p { margin: 0 0 var(--s-2); font-size: var(--fs-m); line-height: 1.5; max-width: 60ch; }
 .promo--sets { flex-basis: 100%; grid-template: none; background: none; box-shadow: none; padding: var(--s-5) 0 0; }
 .promo--sets > * { grid-column: auto; }
-.promo--sets > .promo__tag { grid-area: auto; font-size: var(--fd-xs); letter-spacing: .06em; color: #ff2a45; }   /* мелкому тексту var(--hot) на чёрном бледноват */
+.promo--sets > .promo__tag { grid-area: auto; font-size: var(--fd-xs); letter-spacing: .06em; color: #ff1f3d; }   /* мелкому тексту var(--hot) на чёрном бледноват */
 .promo__cols { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 var(--s-5); margin: 0; }
 .promo__col { grid-template-columns: 48px minmax(0, 1fr) auto 12px; gap: var(--s-3); padding: var(--s-3) 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
 .promo__col img { width: 48px; height: 48px; border-radius: var(--r-s); }

@@ -46,7 +46,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; letter-sp
 .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 .wrap { width: min(1180px, 100% - 32px); margin-inline: auto; }
-.wrap--narrow { width: min(760px, 100% - 32px); }
 
 /* ---------- buttons ----------
    Главная — ярко-красная плашка со светлой «тенью-выносом», при нажатии вдавливается.
@@ -2329,8 +2328,7 @@ h1.h2 { margin: 0; }
 .contacts li span { color: var(--grey); font-size: 13px; }
 .contacts li a { font-weight: 600; overflow-wrap: anywhere; text-align: right; text-decoration: none; }
 .consent a { color: var(--text); text-decoration: underline; }
-.legal h1.h2 { overflow-wrap: anywhere; hyphens: auto; }
-@media (max-width: 860px) { .legal h1.h2 { font-size: 22px; } }
+.legal h1.h2 { overflow-wrap: anywhere; }
 /* Акция 2+1 в конструкторе */
 .gift21 { margin: 0 0 4px; padding: 16px; border-radius: 10px; background: rgba(216, 17, 47, .12); box-shadow: 0 0 0 1px rgba(216, 17, 47, .35); }
 .gift21__title { margin: 0 0 6px; font-size: 14px; color: var(--grey); }
@@ -2405,7 +2403,6 @@ h1.h2 { margin: 0; }
 .gallery > *, .newcards__track > *, .pick > *, .collections > *, .cf__slide, .ditem, .work__buy > *, .promo__col > * { min-width: 0; }
 .newc b, .pick__name, .ditem__info b { overflow-wrap: anywhere; }
 .pick__name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.newc > span:last-child { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Паки и плитка «Другой» — тоже строго формата карточки */
 .col-tile.pack { aspect-ratio: var(--card-ratio); }
 .pick__item--other .pick__img { aspect-ratio: var(--card-ratio); min-height: 0; height: auto; }
@@ -2743,6 +2740,281 @@ html[lang="en"] .seo-about { display: none; }
 }
 
 /* >>> ДИЗАЙН: страницы, заголовки, сетки, подвал >>> */
+/* --- Заголовки, текст, ритм --- */
+/* Unbounded остаётся у заголовков, цен и кнопок. Имена в списках, вопросы и ссылки — Golos:
+   когда жирным капителем набрано всё, главного не видно */
+.h2 { font-size: var(--fd-xl); font-weight: 600; line-height: 1.15; text-wrap: balance; }
+.h2::after { margin-top: var(--s-3); }
+.newc b, .work__meta b, .promo__col b, .faq summary, .about b, .sechead__more { font-family: var(--body); font-weight: 600; font-size: var(--fs-m); letter-spacing: 0; }
+.newc > span:last-child, .work__meta span, .promo__col small { font-size: var(--fs-s); }
+/* Под красной чертой всегда одно расстояние: блок — 24, строка текста — 16 (остальное добирает её интерлиньяж) */
+.wrap > .h2 + *, .wrap > .sechead + * { margin-top: var(--s-5); }
+.wrap > .h2 + p, .wrap > .h2 + .faq { margin-top: var(--s-4); }
+.sub { margin: var(--s-4) 0 var(--s-6); font-size: var(--fs-l); line-height: 1.5; text-wrap: balance; }
+.section { padding-block: var(--s-8); }
+@media (max-width: 860px) {
+  .section { padding-block: var(--s-6); }
+  .sub { margin-bottom: var(--s-5); font-size: var(--fs-m); }
+}
+
+/* --- Первый экран --- */
+/* Название серии лежит под карточками, а не за ними: там его середину всегда закрывала центральная.
+   Заливка цветом фона прячет внутренние линии контура (у вариативного шрифта буквы сложены из кусков) */
+.hero__mark {
+  top: auto; bottom: 6px; padding-inline: .08em; font: 800 min(116px, calc(min(1180px, 100vw - 64px) / (var(--len, 8) * .96)))/112px var(--display); letter-spacing: .02em;
+  color: var(--bg); -webkit-text-stroke: clamp(1.6px, .021em, 2.4px) color-mix(in srgb, var(--acc) 88%, white); paint-order: stroke fill; opacity: .9;
+  -webkit-mask: linear-gradient(#000 35%, rgba(0, 0, 0, .3)); mask: linear-gradient(#000 35%, rgba(0, 0, 0, .3));
+}
+@media (min-width: 861px) { .cf__label { visibility: hidden; } }   /* на компьютере её роль у большой надписи */
+.hero__custom { margin-top: var(--s-4); min-height: var(--h-l); }
+.hero__short { display: none; }
+@media (max-width: 860px) { .cf__track { padding-bottom: calc(var(--cw) * .4); } .cf__label { left: -35%; right: -35%; bottom: calc(var(--cw) * -.29); line-height: 1.25; text-wrap: balance; } .hero > .wrap { padding-bottom: var(--s-5); } }
+@media (max-width: 479px) { .hero__full { display: none; } .hero__short { display: inline; } .hero__custom { margin-top: var(--s-3); } }
+
+/* --- Новинки: сокращается только название серии, цена видна всегда --- */
+.newc { grid-template: auto 1fr auto / minmax(0, 1fr); }
+.newc b { align-self: start; }
+.newc .newc__sub { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); white-space: nowrap; }
+.newc__sub > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.newc__sub strong { flex: none; color: var(--text); font: 600 var(--fd-xs) var(--display); }
+
+/* --- Отзывы: без рамок — у отзывов разная длина, и в одинаковых рамках видны пустоты --- */
+.rv-sum { margin-bottom: var(--s-5); }
+.rv-sum__avg { font-size: var(--fd-l); font-weight: 600; }
+.rv-list { gap: 0; }
+.rv { gap: var(--s-3); padding: var(--s-5) 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.rv__name { font-weight: 600; }
+.rv__date { font-size: var(--fs-s); }
+.rv__text { font-size: var(--fs-m); line-height: 1.55; }
+.rv__reply { padding: 0 0 0 var(--s-3); border-left: 2px solid var(--red); border-radius: 0; background: none; }
+.rv__reply b { margin-bottom: 2px; color: var(--text); font-size: var(--fs-s); font-weight: 600; }
+.rv__reply p { color: var(--grey); font-size: var(--fs-s); line-height: 1.55; }
+.rv-list--home { gap: 0 var(--s-6); }
+.rv-list--home .rv { padding-bottom: 0; }
+.rv-list--home .rv__photo { border-radius: var(--r-s); }
+.rv-list--home .rv__reply p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rv-cta { margin-top: var(--s-6); }
+@media (max-width: 860px) {
+  .rv { padding: var(--s-4) 0; }
+  .rv-list--home .rv { padding-bottom: var(--s-4); }
+  .rv-list--home .rv__text { -webkit-line-clamp: 5; }
+  .rv-cta { margin-top: var(--s-2); }
+}
+/* Страница отзывов на компьютере: отзывы сразу слева, форма рядом справа и не уезжает при прокрутке */
+@media (min-width: 861px) {
+  [data-page="reviews"] main .wrap { display: grid; grid-template-columns: 1fr 1fr minmax(320px, 1fr); column-gap: var(--s-5); align-items: start; }
+  [data-page="reviews"] main .wrap > :is(.h2, .rv-sum) { grid-column: 1 / -1; }
+  [data-page="reviews"] .rv-list { grid-area: 3 / 1 / 4 / 3; margin-right: var(--s-5); }
+  [data-page="reviews"] .rv-more { grid-area: 4 / 1 / 5 / 3; margin-right: var(--s-5); }
+  [data-page="reviews"] :is(.rv-form, .rv-done) { grid-area: 3 / 3 / 5 / 4; margin: 0; }
+}
+/* Прокрутка внутри — когда добавили фото и форма стала выше экрана: иначе кнопка «Отправить» уходит за край */
+@media (min-width: 861px) and (min-height: 840px) { [data-page="reviews"] .rv-form { position: sticky; top: 169px; max-height: calc(100vh - 185px); overflow-y: auto; } }
+
+/* --- Акции: предложения рядом по своей высоте, серии — отдельным блоком во всю ширину --- */
+.promos { display: flex; flex-wrap: wrap; gap: var(--s-4); }
+.promo { flex: 1 1 340px; min-width: 0; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: var(--s-2) var(--s-5); padding: var(--s-5);
+  border-radius: var(--r-l); background: radial-gradient(90% 130% at 0 0, rgba(216, 17, 47, .16), transparent 70%), var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.promo > * { grid-column: 2; }
+.promo > .promo__tag { grid-area: 1 / 1 / -1; font-size: var(--fd-xl); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.promo h3 { font-size: var(--fd-l); text-wrap: balance; }
+.promo p { margin: 0 0 var(--s-2); font-size: var(--fs-m); line-height: 1.5; max-width: 60ch; }
+.promo--sets { flex-basis: 100%; grid-template: none; background: none; box-shadow: none; padding: var(--s-5) 0 0; }
+.promo--sets > * { grid-column: auto; }
+.promo--sets > .promo__tag { grid-area: auto; font-size: var(--fd-xs); letter-spacing: .06em; }
+.promo__cols { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 var(--s-5); margin: 0; }
+.promo__col { grid-template-columns: 48px minmax(0, 1fr) auto 12px; gap: var(--s-3); padding: var(--s-3) 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.promo__col img { width: 48px; height: 48px; border-radius: var(--r-s); }
+.promo__col b { line-height: 1.25; }
+.promo__col em { font-weight: 600; font-size: var(--fd-m); gap: 2px; }
+.promo__col em s { font-size: var(--fs-xs); }
+.promo__col::after { font: 500 20px/1 var(--body); justify-self: end; margin-top: -3px; }
+.promo__col:hover { border-color: var(--line); background: none; }
+.promo__col:hover::after { color: var(--hot); }
+@media (max-width: 560px) {
+  .promo { gap: var(--s-3) var(--s-4); padding: var(--s-4); }
+  .promo > .promo__tag { grid-row: 1; align-self: center; }
+  .promo h3 { font-size: var(--fd-m); align-self: center; }
+  .promo > p, .promo > .btn { grid-column: 1 / -1; }
+  .promo p { margin: 0; }
+  .promo--sets { gap: var(--s-2); padding: var(--s-5) 0 0; }
+  .promo--sets h3 { font-size: var(--fd-l); }
+}
+.promo--sets > p { margin-bottom: var(--s-4); }   /* с промежутком сетки — 24 до списка, как под заголовками */
+
+/* --- Каталог: обложка пака чистая, название — под ней --- */
+/* Подпись стоит вне рамки пака (сам пак вскрывается и двигается), поэтому место под неё держит сетка: --cap */
+.collections { --cap: 76px; --gap: var(--s-5); gap: calc(var(--cap) + var(--s-5)) var(--gap); padding: var(--s-3) 0 var(--cap); }
+.col-tile.pack > .col-tile__info { inset: 100% 0 auto; padding: var(--s-3) 0 0; gap: 2px; }
+.col-tile__info b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 600 clamp(var(--fs-s), 1.45vw, var(--fs-l))/1.25 var(--body); letter-spacing: 0; overflow-wrap: break-word; }   /* vw — чтобы длинное имя входило в две строки и в узком столбце */
+.col-tile__info span { color: var(--grey); font-size: var(--fs-s); line-height: 1.35; }
+/* «Под заказ» у серии без карточек — наклейка на самом паке: в подписи под неё нет места */
+.col-tile__info .col-tile__tag { position: absolute; left: var(--s-3); bottom: calc(100% + var(--s-5)); margin: 0; font-size: var(--fd-xs); }
+.pack__body::after { content: none; }
+/* Один пак в последнем ряду выглядит забытым: девять встают как 5 и 4, а не 4, 4 и 1 */
+@media (min-width: 901px) { .collections:has(> :last-child:nth-child(4n + 5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 561px) and (max-width: 900px) {
+  .collections { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .col-tile__info b { font-size: clamp(var(--fs-s), 2vw, var(--fs-l)); }
+}
+@media (min-width: 720px) and (max-width: 900px) { .collections:has(> :last-child:nth-child(3n + 4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .collections { --cap: 72px; --gap: var(--s-3); gap: calc(var(--cap) + var(--s-4)) var(--gap); }
+  .col-tile__info b { font-size: clamp(var(--fs-s), 3.85vw, var(--fs-m)); letter-spacing: -.01em; }
+  /* На телефоне два столбца: у нечётного последнего пака подпись встаёт справа, на пустое место */
+  .collections:has(> :last-child:nth-child(odd)) { padding-bottom: 0; }
+  .col-tile.pack:last-child:nth-child(odd) > .col-tile__info { inset: auto calc(-100% - var(--gap)) 0 calc(100% + var(--gap)); padding: 0; }
+  .col-tile.pack:last-child:nth-child(odd) > .col-tile__info b { -webkit-line-clamp: 4; font-size: var(--fs-l); }
+}
+@media (max-width: 345px) { .collections { --cap: 84px; } .col-tile__info b { -webkit-line-clamp: 3; } }
+
+/* --- Коллекция: шапка и плитки карточек --- */
+.collection__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-3) var(--s-4); margin-bottom: var(--s-6); }
+.collection__head .tool { grid-column: 1 / -1; justify-self: start; min-height: var(--h-s); margin-left: -4px; padding: 0; border: 0; background: none; color: var(--grey); font: 600 var(--fs-s) var(--body); }
+.collection__head .tool:hover { color: var(--text); }
+.collection__icon { width: 56px; height: 56px; border: 0; border-radius: var(--r-m); }
+.collection__head :is(h1, h3) { font-size: var(--fd-xl); line-height: 1.15; overflow-wrap: break-word; text-wrap: balance; }
+.collection__head .note { margin-top: var(--s-1); font-size: var(--fs-s); }
+@media (max-width: 345px) { .collection__head { column-gap: var(--s-3); } .collection__icon { width: 44px; height: 44px; } .collection__head :is(h1, h3) { font-size: var(--fd-l); } }
+
+/* Ряды без одинокой карточки: до восьми — по четыре, дальше по пять; если последняя осталась бы одна — наоборот */
+.gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); }
+@media (min-width: 861px) {
+  .gallery:has(> :last-child:nth-child(5)), .gallery:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .gallery:has(> :last-child:nth-child(5n + 11)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 561px) and (max-width: 860px) {
+  .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gallery:has(> :last-child:nth-child(3n + 4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Плитка — одна сетка на всё: имя и сердечко, версия и цена, кнопка и корзина. Имя тянется (1fr),
+   поэтому цена и кнопки у всего ряда стоят на одной линии, даже если имя в две строки */
+.work { max-width: none; grid-template: auto 1fr auto auto / minmax(0, 1fr) auto var(--h-s); gap: 0 var(--s-2); align-content: stretch; }
+.work > .flip { grid-column: 1 / -1; margin-bottom: var(--s-3); }
+.work__meta, .work__buy { display: contents; }
+.work__meta > *, .work__buy > * { position: relative; z-index: 1; }   /* иначе тень карточки ложится на имя и гасит его */
+.work__meta b { grid-area: 2 / 1 / auto / span 2; margin-right: calc(var(--s-2) * -1); font-size: var(--fs-m); line-height: 1.25; overflow-wrap: break-word; }
+.work__meta span { grid-area: 3 / 1; align-self: center; }
+.work__buy b { grid-area: 3 / 2 / auto / span 2; align-self: center; justify-self: end; font-size: var(--fd-m); font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.work .heart { grid-area: 2 / 3; width: var(--h-s); height: var(--h-s); margin: -9px -9px -9px 0; justify-self: end; }
+.work .btn { grid-area: 4 / 1 / auto / span 2; margin-top: var(--s-3); min-height: var(--h-s); }
+.work .tocart { grid-area: 4 / 3; align-self: end; width: var(--h-s); height: var(--h-s); margin: 0; }
+@media (max-width: 560px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) var(--s-3); }
+  /* Последняя нечётная карточка — во всю строку: справа от неё имя, цена и кнопки, а не пустота */
+  .work:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template: 1fr auto auto auto / calc(50% - var(--s-2)) minmax(0, 1fr) auto var(--h-s); }
+  .work:last-child:nth-child(odd) > .flip { grid-area: 1 / 1 / -1 / auto; margin: 0; }
+  .work:last-child:nth-child(odd) .work__meta b { grid-area: 2 / 2 / auto / span 2; }
+  .work:last-child:nth-child(odd) .heart { grid-area: 2 / 4; }
+  .work:last-child:nth-child(odd) .work__meta span { grid-area: 3 / 2; }
+  .work:last-child:nth-child(odd) .work__buy b { grid-area: 3 / 3 / auto / span 2; }
+  .work:last-child:nth-child(odd) .btn { grid-area: 4 / 2 / auto / span 2; }
+  .work:last-child:nth-child(odd) .tocart { grid-area: 4 / 4; }
+}
+
+/* Описание серии внизу страницы */
+.seo-about { padding-top: var(--s-7); padding-bottom: var(--s-7); }
+.seo-about .wrap { max-width: none; font-size: var(--fs-m); }
+.seo-about__h { font-size: var(--fd-l); line-height: 1.3; margin: 0; text-wrap: balance; }
+.seo-about__h ~ * { max-width: 68ch; }
+@media (max-width: 860px) { .seo-about { padding-block: var(--s-6); } .seo-about__h { margin-bottom: var(--s-3); } }
+
+/* --- «Как это работает»: раскадровка 2×2 — рамка только у картинки, подпись под ней --- */
+.howp__steps { gap: var(--s-7) var(--s-5); margin: 0; }
+.howp__step { display: block; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.howp__pic { height: 280px; border-radius: var(--r-m); background: radial-gradient(50% 70% at 50% 60%, rgba(216, 17, 47, .2), transparent), var(--paper); }
+.howp__pic--fan img { width: 132px; }
+.howp__pic--fan img:nth-child(2) { width: 152px; }
+.howp__pic--frames img { width: 140px; }
+.howp__pic--frames { gap: var(--s-4); }
+.howp__pic--chat { padding: var(--s-5) max(var(--s-5), 50% - 220px); }
+.bub { max-width: 92%; padding: var(--s-2) var(--s-3); font-size: var(--fs-m); line-height: 1.4; }
+.howp__txt { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-4); }
+.howp__txt h3 { font-size: clamp(var(--fd-s), 4.4vw, var(--fd-l)); }
+.howp__n { border-radius: var(--r-s); font-weight: 600; }
+.howp__txt > :is(p, a) { grid-column: 2; margin: 0; }
+.howp__txt > a { margin-bottom: -10px; }
+.howp__txt p { max-width: 60ch; font-size: var(--fs-m); line-height: 1.55; }
+.howp .howp__cta { margin-top: var(--s-7); }
+@media (min-width: 561px) {
+  .howp__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .howp__cta { flex-direction: row; }
+  .howp__cta .btn { flex: none; width: auto; }
+}
+@media (max-width: 860px) {
+  .howp__steps { gap: var(--s-6) var(--s-4); }
+  .howp__pic { height: 208px; }
+  .howp__pic--fan img { width: 100px; }
+  .howp__pic--fan img:nth-child(2) { width: 116px; }
+  .howp__pic--frames img { width: 112px; }
+  .howp__pic--chat { padding: var(--s-4); }
+  .bub { font-size: var(--fs-s); }
+  .howp .howp__cta { margin-top: var(--s-6); }
+}
+@media (max-width: 560px) {
+  .howp__pic--chat { height: auto; padding-block: var(--s-5); }
+  .howp__txt > :is(p, a) { grid-column: 1 / -1; }
+}
+
+/* --- Заголовок слева, текст в двух правых колонках — по той же сетке, что и подвал --- */
+@media (min-width: 861px) {
+  :is(.wrap--side, .seo-about .wrap) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-5); align-content: start; }
+  :is(.wrap--side, .seo-about .wrap) > * { grid-column: 2 / -1; }
+  :is(.wrap--side, .seo-about .wrap) > :first-child { grid-area: 1 / 1 / span 20 / 2; }
+  :is(.wrap--side, .seo-about .wrap) > :nth-child(-n + 2) { align-self: baseline; margin-top: 0; }   /* заголовок и первая строка справа — на одной линии */
+}
+
+/* --- «О нас», контакты, документы --- */
+#about .sub { max-width: none; margin-bottom: 0; color: var(--text); text-wrap: pretty; }
+.about { gap: var(--s-5); margin-top: var(--s-6); }
+.about li { gap: var(--s-1); padding: var(--s-4) 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.about li::before { content: none; }
+.about li > span { font-size: var(--fs-m); line-height: 1.5; }
+.contacts { gap: 0; margin: 0; }
+.contacts li { display: grid; grid-template-columns: 1fr 1fr; align-items: baseline; gap: var(--s-5); padding: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.contacts li :is(span, a) { font-size: var(--fs-m); }
+.contacts li a { padding: var(--s-3) 0; text-align: left; }
+.contacts ~ .sub { margin: var(--s-5) 0 0; }
+.legal h1.h2 { font-size: clamp(var(--fd-l), 6vw, var(--fd-xl)); }   /* «конфиденциальности» — целиком в строку и на 320 px */
+.legal p { margin-bottom: var(--s-3); color: color-mix(in srgb, var(--text) 78%, transparent); font-size: var(--fs-m); }
+@media (min-width: 861px) { #about .sub { font-size: var(--fd-l); line-height: 1.5; } }
+@media (max-width: 860px) { .about { gap: var(--s-4); margin-top: var(--s-5); } .wrap > .h2 + .contacts { margin-top: var(--s-3); } }
+@media (max-width: 560px) { .contacts li { grid-template-columns: 1fr 2fr; gap: var(--s-4); } }
+
+/* --- Подвал: три колонки по сетке страницы, внизу одна строка с документами и языком --- */
+.footer { padding: var(--s-7) 0 var(--s-5); }
+.footer__row { display: grid; grid-template: "brand nav contact" auto "legal legal lang" auto / 1fr 1fr 1fr; gap: var(--s-7) var(--s-5); align-items: start; }
+.footer__brand { grid-area: brand; }
+.footer__brand .note { margin-top: var(--s-3); }
+.footer__nav { grid-area: nav; display: grid; grid: repeat(3, auto) / auto-flow max-content; gap: var(--s-1) var(--s-7); margin-top: calc(var(--s-1) * -1); }
+.footer__nav a, .footer__mail { padding: var(--s-1) 0; color: var(--grey); font-size: var(--fs-m); }
+.footer__mail:hover { color: var(--text); }
+.footer__contact { grid-area: contact; display: grid; justify-items: start; gap: var(--s-3); }
+.footer__contact .note { margin: 0; font-size: var(--fs-m); line-height: 1.5; }
+.footer__legal { grid-area: legal; align-self: center; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); padding: 0; border: 0; }
+.footer__legal a, .footer__copy { flex: none; color: var(--grey); font-size: var(--fs-s); opacity: 1; }
+.footer .lang-sw { grid-area: lang; justify-self: end; }
+/* Черта над нижней строкой — одна на все колонки */
+.footer__row::before { content: ""; grid-area: 2 / 1 / 3 / -1; align-self: start; height: 1px; margin-top: calc(var(--s-5) * -1); background: var(--line); }
+@media (max-width: 860px) {
+  .footer { padding: var(--s-6) 0 calc(var(--s-5) + env(safe-area-inset-bottom)); }
+  .footer__row { grid-template: "brand lang" auto "nav contact" auto "legal legal" auto / 1fr 1fr; gap: var(--s-6) var(--s-4); }
+  .footer__row::before { grid-area: 3 / 1 / 4 / -1; margin-top: calc(var(--s-4) * -1); }
+  .footer__nav a { padding: var(--s-2) 0; }
+}
+@media (max-width: 560px) {
+  .footer .logo { font-size: clamp(18px, 5.6vw, 22px); }
+  .footer__row { grid-template: "brand lang" auto "nav nav" auto "contact contact" auto "legal legal" auto / minmax(0, 1fr) auto; row-gap: var(--s-4); }
+  .footer__row::before { grid-area: 4 / 1 / 5 / -1; margin-top: calc(var(--s-2) * -1); }
+  .footer__nav { grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 0 var(--s-4); }
+  .footer__contact { justify-items: stretch; gap: var(--s-2); }
+  .footer__contact .note { font-size: var(--fs-s); }
+  .footer__mail { padding: var(--s-2) 0; }
+  .footer__legal { gap: 0 var(--s-4); padding-top: var(--s-2); }
+  .footer__legal a { padding: var(--s-2) 0; }
+  .footer__copy { flex-basis: 100%; padding: var(--s-1) 0; }
+}
 
 /* <<< ДИЗАЙН <<< */
 

@@ -567,7 +567,9 @@
     cfSlides.forEach((sl, j) => sl.classList.toggle("is-center", j === i));
     // Сцена окрашивается в цвет серии, за карточкой — её название
     $(".hero").style.setProperty("--acc", u.glow || u.accent);
-    $("#cfMark").textContent = (u.mark || u.short || u.name).toUpperCase();
+    const mark = $("#cfMark");
+    mark.textContent = (u.mark || u.short || u.name).toUpperCase();
+    mark.style.setProperty("--len", mark.textContent.length); // размер — по длине: название всегда видно целиком
     $$("#cfDots i").forEach((d, j) => d.classList.toggle("is-on", j === i % N));
     $$("#uniStrip [data-u]").forEach((t) => {
       const on = t.dataset.u === u.id;
@@ -1511,15 +1513,13 @@
     return `
       <button type="button" class="col-tile pack ${n ? "" : "col-tile--soon"}" data-col="${u.id}" style="--c:${u.accent}">
         ${peek ? `<img class="pack__card" src="${sm(peek.a)}" alt="" width="400" height="539" loading="lazy">` : ""}
-        <span class="pack__body">
-          <img src="${u.back}" alt="" width="600" height="824" loading="lazy">
-          <span class="col-tile__info">
-            ${n ? "" : `<span class="col-tile__tag">Под заказ</span>`}
-            <b>${esc(u.name)}</b>
-            <span>${n ? plural(n, "карточка", "карточки", "карточек") : "Арты скоро появятся на сайте"}</span>
-          </span>
-        </span>
+        <span class="pack__body"><img src="${u.back}" alt="" width="600" height="824" loading="lazy"></span>
         <span class="pack__top" aria-hidden="true"><img src="${u.back}" alt="" width="600" height="824" loading="lazy"></span>
+        <span class="col-tile__info">
+          ${n ? "" : `<span class="col-tile__tag">Под заказ</span>`}
+          <b>${esc(u.name)}</b>
+          <span>${n ? plural(n, "карточка", "карточки", "карточек") : "Арты скоро появятся на сайте"}</span>
+        </span>
       </button>`;
   }).join("");
 
@@ -1544,8 +1544,8 @@
       item.className = "work";
       item.innerHTML = `
         <div class="flip"></div>
-        <div class="work__meta"><b>${esc(w.c.name)}</b><span>${RARITY[w.rarity]}</span>${cartBtn(workKey(w))}${heartBtn(workKey(w))}</div>
-        <div class="work__buy"><b>${money(CONFIG.prices[w.rarity])}</b><button type="button" class="btn btn--sm">Заказать</button></div>`;
+        <div class="work__meta"><b>${esc(w.c.name)}</b><span>${RARITY[w.rarity]}</span>${heartBtn(workKey(w))}</div>
+        <div class="work__buy"><b>${money(CONFIG.prices[w.rarity])}</b><button type="button" class="btn btn--sm btn--ghost">Заказать</button>${cartBtn(workKey(w))}</div>`;
       gallery.append(item);
       const f = Flip($(".flip", item));
       f.setImages(sm(w.a), sm(w.b));
@@ -2067,7 +2067,7 @@
     const one = fresh.map((w) => `
       <a class="newc" href="catalog/${w.c.universe}?card=${workKey(w)}">
         <span class="newc__img"><img src="${sm(w.a)}" alt="" width="400" height="539"></span>
-        <b>${esc(w.c.name)} <em>Новинка</em></b><span>${esc(uni(w.c.universe).short || uni(w.c.universe).name)}, ${money(CONFIG.prices[w.rarity])}</span>
+        <b>${esc(w.c.name)} <em>Новинка</em></b><span class="newc__sub"><span>${esc(uni(w.c.universe).short || uni(w.c.universe).name)}</span><strong>${money(CONFIG.prices[w.rarity])}</strong></span>
       </a>`).join("");
     // Бегущая строка: список дважды подряд, лента сдвигается на половину и начинается заново
     // картинки ленты грузим сразу — иначе при подгрузке строка «прыгает»
@@ -2129,7 +2129,7 @@
       return { n, discount: units.slice(0, n).reduce((a, v) => a + v, 0) };
     };
     $("#promos").innerHTML = CONFIG.promos.map((p) => `
-      <div class="promo"><span class="promo__tag">${esc(p.tag || "Акция")}</span><h3>${esc(p.title)}</h3><p>${esc(p.text || "")}</p>
+      <div class="promo${p.action === "buycollection" ? " promo--sets" : ""}"><span class="promo__tag">${esc(p.tag || "Акция")}</span><h3>${esc(p.title)}</h3><p>${esc(p.text || "")}</p>
         ${p.action === "buycollection" ? `<div class="promo__cols">${colSets.map((x) => `
             <button type="button" class="promo__col" data-buycol="${x.u.id}">
               <img src="${x.u.icon}" alt="" width="40" height="40" loading="lazy">

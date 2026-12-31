@@ -85,6 +85,13 @@
     const to = el.getBoundingClientRect();
     return animate(el, [{ translate: `${r.x + r.width / 2 - to.x - to.width / 2}px ${r.y + r.height / 2 - to.y - to.height / 2}px`, scale: r.height / to.height, ...frame }, {}]);
   }
+  // Двойной щелчок по плитке или кнопке: первый открыл окно, второй попадает уже в него — там он ничего не нажимает и окно не закрывает
+  let firstClick = null;
+  addEventListener("click", (e) => {
+    const win = e.detail && e.target.closest(".drawer, .lightbox, .omodal, .leave"), a = firstClick;
+    if (win && a && e.timeStamp - a.timeStamp < 400 && Math.hypot(e.clientX - a.clientX, e.clientY - a.clientY) < 20 && !win.contains(a.target)) return e.stopImmediatePropagation(), e.preventDefault();
+    firstClick = e;
+  }, true);
   // Какая это страница сайта (body data-page): index, catalog, collection, builder, how, about, contacts, privacy, offer
   const PAGE = document.body.dataset.page || "index";
   // Переключатель языка RU | EN: выбор запоминается и важнее языка браузера

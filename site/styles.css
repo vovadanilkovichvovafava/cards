@@ -3461,18 +3461,19 @@ html { scrollbar-gutter: stable; }
 #collections:empty, .gallery:empty:has(+ [hidden]) { min-height: 80vh; min-height: 80svh; }
 #colCount:empty::before { content: "\a0"; }
 #colIcon:not([src]) { visibility: hidden; }   /* картинку подставит скрипт, до него браузер рисует пустую рамку */
-#rvSum:empty { min-height: 30px; }
+#rvSum:empty { min-height: 23px; }
 #rvList:empty { min-height: 60vh; min-height: 60svh; }
 #universeChips:empty { min-height: 130px; }
 #characterGrid:empty { min-height: 360px; }
 @media (max-width: 860px) { #universeChips:empty { min-height: 42px; } #characterGrid:empty { min-height: 180px; } }
-@media (max-width: 760px) { #newCards:empty { min-height: calc(54vw + 78px); } #characterGrid:empty { min-height: 139vw; } }
-/* Появляется в готовом месте мягко. Переход срабатывает, только если пустой блок успели показать:
-   вовремя пришедшее содержимое ничего не ждёт */
+@media (max-width: 760px) { #newCards:empty { min-height: calc(54vw + 57px); } #characterGrid:empty { min-height: 139vw; } }
+/* Скрипт опоздал (is-late ставит он сам) — содержимое проявляется в готовом месте мягко; пришёл вовремя — видно сразу.
+   Отзывы приходят отдельным запросом, поэтому проявляются всегда */
 @media (prefers-reduced-motion: no-preference) {
-  .cf__track, .cf__dots, #newCards, #collections, .gallery, #rvSum, #rvList, #universeChips, #characterGrid { transition: opacity var(--t-2) var(--ease); }
-  :is(.cf__track, .cf__dots, #newCards, #collections, .gallery, #rvSum, #rvList, #universeChips, #characterGrid):empty { opacity: 0; }
+  .is-late :is(.cf__track, .cf__dots, #newCards, #collections, .gallery, #universeChips, #characterGrid):not(:empty),
+  :is(#rvSum, #rvList):not(:empty) { animation: appear var(--t-2) var(--ease); }
 }
+@keyframes appear { from { opacity: 0; } }
 
 /* --- Переход между страницами: старая растворяется в новой, одинаковая шапка при этом стоит на месте --- */
 /* Включается в partials/head.html. Chrome 126+, Safari 18.2+; остальные браузеры просто меняют страницу, как раньше.

@@ -85,6 +85,9 @@
     const to = el.getBoundingClientRect();
     return animate(el, [{ translate: `${r.x + r.width / 2 - to.x - to.width / 2}px ${r.y + r.height / 2 - to.y - to.height / 2}px`, scale: r.height / to.height, ...frame }, {}]);
   }
+  // Скрипт опоздал, и пустые места под содержимое уже успели показать — оно проявится в них мягко (правила — в styles.css)
+  const painted = performance.getEntriesByType?.("paint")[0];
+  if (painted && performance.now() - painted.startTime > 300) document.documentElement.classList.add("is-late");
   // Двойной щелчок по плитке или кнопке: первый открыл окно, второй попадает уже в него — там он ничего не нажимает и окно не закрывает
   let firstClick = null;
   addEventListener("click", (e) => {

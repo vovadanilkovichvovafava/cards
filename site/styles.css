@@ -2849,9 +2849,6 @@ html[lang="en"] .seo-about { display: none; }
   .collections { --cap: 72px; --gap: var(--s-3); gap: calc(var(--cap) + var(--s-4)) var(--gap); }
   .col-tile__info b { font-size: clamp(var(--fs-s), 3.85vw, var(--fs-m)); letter-spacing: -.01em; }
   /* На телефоне два столбца: у нечётного последнего пака подпись встаёт справа, на пустое место */
-  .collections:has(> :last-child:nth-child(odd)) { padding-bottom: 0; }
-  .col-tile.pack:last-child:nth-child(odd) > .col-tile__info { inset: auto calc(-100% - var(--gap)) 0 calc(100% + var(--gap)); padding: 0; }
-  .col-tile.pack:last-child:nth-child(odd) > .col-tile__info b { -webkit-line-clamp: 4; font-size: var(--fs-l); }
 }
 @media (max-width: 345px) { .collections { --cap: 84px; } .col-tile__info b { -webkit-line-clamp: 3; } }
 
@@ -2889,15 +2886,6 @@ html[lang="en"] .seo-about { display: none; }
 .work .tocart { grid-area: 4 / 3; align-self: end; width: var(--h-s); height: var(--h-s); margin: 0; }
 @media (max-width: 560px) {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) var(--s-3); }
-  /* Последняя нечётная карточка — во всю строку: справа от неё имя, цена и кнопки, а не пустота */
-  .work:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template: 1fr auto auto auto / calc(50% - var(--s-2)) minmax(0, 1fr) auto var(--h-s); }
-  .work:last-child:nth-child(odd) > .flip { grid-area: 1 / 1 / -1 / auto; margin: 0; }
-  .work:last-child:nth-child(odd) .work__meta b { grid-area: 2 / 2 / auto / span 2; }
-  .work:last-child:nth-child(odd) .heart { grid-area: 2 / 4; }
-  .work:last-child:nth-child(odd) .work__meta span { grid-area: 3 / 2; }
-  .work:last-child:nth-child(odd) .work__buy b { grid-area: 3 / 3 / auto / span 2; }
-  .work:last-child:nth-child(odd) .btn { grid-area: 4 / 2 / auto / span 2; }
-  .work:last-child:nth-child(odd) .tocart { grid-area: 4 / 4; }
 }
 
 /* Описание серии внизу страницы */

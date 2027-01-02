@@ -37,7 +37,7 @@
 .bst.is-peek .bst__pack { animation: bst-open 2.9s cubic-bezier(.4, 0, .2, 1) both; }
 .bst.is-peek .bst__card { visibility: visible; animation: bst-card 2.9s cubic-bezier(.35, 0, .2, 1) both; }
 @keyframes bst-in { 0%, 100% { transform: none; } 18%, 84% { transform: translateY(4%) scale(.8); } }
-@keyframes bst-open { 0%, 10%, 94%, 100% { clip-path: inset(0); } 18%, 86% { clip-path: inset(5.6% 0 0); } }
+@keyframes bst-open { 0%, 10%, 94%, 100% { clip-path: inset(0); } 18%, 86% { clip-path: inset(5.8% 0 0); } }
 @keyframes bst-card { 0%, 16%, 88%, 100% { transform: none; } 40%, 66% { transform: translateY(-58%) rotate(1.5deg); } }
 
 /* ---- Шапка */
@@ -76,13 +76,17 @@
 @media (min-width: 720px) and (max-width: 1259px) { .nav__bar > .search { flex: 1 1 120px; } .nav__social { order: 8; margin-left: 0; } }
 @media (max-width: 719px) {
   :root { --tab: calc(58px + env(safe-area-inset-bottom)); }
-  .nav__bar { flex-wrap: wrap; gap: 0 var(--s-2); min-height: 58px; padding-block: 0; }
+  .nav__bar { flex-wrap: wrap; gap: 0 clamp(4px, 1.6vw, 8px); min-height: 58px; padding-block: 0; }
   .nav__bar > .logo { font-size: clamp(14px, 4.3vw, 17px); }
-  .nav__bar > :is(.region, #favBtn, #cartBtn), .nav__social .sound-toggle { display: none; }
-  .nav__social { height: 58px; align-items: center; gap: 6px; }
+  .nav__bar > .region { display: none; }  /* валюта — в меню */
+  .nav__social { height: 54px; align-items: center; gap: 0; }
+  .nav__social :is(.soc, .sound-toggle) { width: clamp(30px, 8.9vw, 38px); }
   .nav__bar > .burger { width: 32px; padding: 0; }
-  .nav__bar > .search { display: none; }
-  :is([data-page="catalog"], [data-page="collection"]) .nav__bar > .search { display: flex; order: 10; flex: 1 0 100%; height: 44px; margin-bottom: 10px !important; }
+  /* 2-я строка: поиск, избранное, корзина */
+  .nav__bar::after { content: ""; order: 10; flex: 0 0 100%; height: 0; }
+  .nav__bar > .search { order: 11; flex: 1 1 0; min-width: 0; height: 44px; margin-bottom: 10px !important; }
+  .nav__bar > :is(#favBtn, #cartBtn) { order: 12; flex: none; width: 44px; height: 44px; margin-bottom: 10px !important; border: 1px solid var(--edge); border-radius: 12px; background: #141117; }
+  .nav__bar > #cartBtn { order: 13; }
   body { padding-bottom: var(--tab); }
   .toast { bottom: calc(var(--tab) + 12px); }
 }
@@ -101,8 +105,8 @@
 /* ---- Первый экран */
 .hx { --bw: 300px; --gap: .8; position: relative; isolation: isolate; overflow: hidden; }
 .hx__bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-.hx__bg i { position: absolute; inset: -4%; background: radial-gradient(60% 60% at 70% 45%, var(--c), transparent) center / cover; opacity: 0; transition: opacity .6s; }
-.hx__bg i.is-on { opacity: .62; }
+.hx__bg i { position: absolute; inset: -4%; background: radial-gradient(60% 60% at 70% 45%, var(--c), transparent) center / cover; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility .9s; }
+.hx__bg i.is-on { opacity: .62; visibility: visible; }
 .hx__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6, 5, 7, .82), rgba(6, 5, 7, .1) 62%, rgba(6, 5, 7, .45)), linear-gradient(transparent 45%, var(--bg)); }
 .hx__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-areas: "text stage" "cta stage" ". cap"; grid-template-rows: 1fr 1fr auto; column-gap: var(--s-6); padding-block: 60px 40px; }
 .hx__text { grid-area: text; align-self: end; }
@@ -119,10 +123,12 @@
 .hx__slide {
   position: absolute; left: 50%; bottom: 0; width: var(--bw); margin-left: calc(var(--bw) / -2); -webkit-user-drag: none; -webkit-touch-callout: none;
   transform: translate3d(calc(var(--d, 0) * var(--gap) * 100%), calc(var(--a, 0) * -5%), 0) rotate(calc(var(--d, 0) * 8deg)) scale(calc(1 - .26 * var(--a, 0)));
-  filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .5));
 }
+/* Тень — готовый градиент: настоящую iPhone пересчитывал на каждом кадре листания */
+.hx__slide::before { content: ""; position: absolute; inset: auto -14% -7%; height: 24%; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), transparent); }
+.hx__slide:not(.is-far) { will-change: transform; }
 .hx__slide:focus-visible { outline-offset: 8px; border-radius: 6px; }
-.hx__stage.is-ready:not(.is-drag) .hx__slide { transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s, visibility .3s; }
+.hx__stage.is-ready:not(.is-drag) .hx__slide { transition: transform .65s cubic-bezier(.25, .7, .2, 1), opacity .45s, visibility .45s; }
 .hx__slide.is-off { opacity: 0; visibility: hidden; }
 .hx__nav { grid-area: stage; z-index: 8; align-self: center; display: flex; justify-content: space-between; margin-inline: -30px; pointer-events: none; }
 .hx__nav .round { width: 46px; height: 46px; pointer-events: auto; }
@@ -133,7 +139,7 @@
 .hx__cap i { width: 4px; height: 4px; border-radius: 50%; background: var(--grey); }
 @media (min-width: 900px) and (max-width: 1259px) { .hx { --bw: 220px; } .hx__cta .btn { padding-inline: 20px; } }
 @media (max-width: 899px) {
-  .hx { --bw: clamp(150px, min(49vw, (100svh - 410px) * .64), 260px); --gap: 1.03; }
+  .hx { --bw: clamp(150px, min(49vw, (100svh - 460px) * .64), 260px); --gap: 1.03; }
   .hx__bg { bottom: 120px; }
   .hx__bg::after { background: linear-gradient(rgba(6, 5, 7, .45), rgba(6, 5, 7, .3) 40%, var(--bg)); }
   .hx__in { grid-template: "text" "stage" "nav" "cap" "cta" / minmax(0, 1fr); padding-block: 16px 0; }
@@ -279,4 +285,36 @@
 /* Низ меню: на планшете строка соцсетей, языка и валюты не вылезает за край */
 #menuDrawer .drawer__foot { display: flex; flex-wrap: wrap; align-items: center; }
 #menuDrawer .menu__social { flex: 1 0 100%; }
+/* Валюта и язык — две одинаковые плашки в одну строку */
+#menuDrawer :is(.region, .lang-sw) { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; flex: 1 1 0; width: auto; height: 46px; margin: 0; padding: 3px; border: 1px solid var(--edge); border-radius: 12px; background: #141117; }
+#menuDrawer .region span { display: none; }
+#menuDrawer :is(.region, .lang-sw) button { min-width: 0; min-height: 0; height: 100%; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--grey); font: 600 14px/1 var(--body); }
+#menuDrawer :is(.region, .lang-sw) button.is-on { background: rgba(255, 255, 255, .14); color: var(--text); }
 #menuDrawer .drawer__foot .btn { flex: 1 0 100%; }
+
+/* ---- Страница серии: фон из её аниме, заметная кнопка «Все коллекции», карты в рамках */
+.col-bg { position: fixed; inset: 0 0 auto; z-index: -1; height: 100lvh; background: radial-gradient(70% 50% at 50% 20%, var(--c, #2a1016), transparent) center top / cover no-repeat; }
+.col-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(6, 5, 7, .5), rgba(6, 5, 7, .72) 45%, rgba(6, 5, 7, .86)); }
+[data-page="collection"] .footer { background: var(--bg); }
+.collection__head .tool { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; padding: 0 20px 0 14px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 12px; background: #17141b; color: var(--text); font: 700 16px/1 var(--body); }
+.collection__head .tool .ico { width: 22px; height: 22px; stroke: #ff4d66; stroke-width: 2.4; }
+.collection__head .note { color: #ddd3d8; }
+.work { grid-template-columns: minmax(0, 1fr) auto 40px; padding: 10px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 16px; background: #131016; }
+.work > .flip { margin-bottom: 10px; }
+.work .face { box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .6); }  /* с размытием: без него Chromium собирает слои в 4 раза дольше */
+.work :is(.heart, .tocart) { width: 40px; height: 40px; border: 1px solid var(--edge); border-radius: 10px; background: #1c1820; box-shadow: none; }
+.work .heart { margin: 0; }
+.search input { text-overflow: ellipsis; }
+.work .btn { min-height: 40px; border-radius: 10px; }
+/* Пока карту не крутят, перелив не рисуем: на странице их десятки */
+.work .flip :is(.face__holo, .face__lines, .face__sheen) { transition: opacity .25s, visibility .25s; }
+.work .flip:not(.is-live) :is(.face__holo, .face__lines, .face__sheen) { opacity: 0; visibility: hidden; }
+/* Радуга стоит на месте и загорается от наклона, по карте бежит только блик: раньше телефон перерисовывал карту каждый кадр (замер: в 7–9 раз меньше работы) */
+.face__holo { background: linear-gradient(115deg, transparent 18%, #ff3d8b 32%, #ffd23d 42%, #3dffb5 52%, #3d8bff 62%, #b03dff 72%, transparent 86%); }
+.flip.is-live :is(.frame-b, .face__holo, .face__sheen) { will-change: opacity, transform; }
+@media (hover: none) { .face__lines { display: none; } }  /* на экране телефона полоски тоньше пикселя, а стоят дорого */
+@media (max-width: 719px) {  /* арт серии целиком по ширине, ниже уходит в тёмный */
+  .col-bg { height: 66lvh; }
+  .col-bg::after { background: linear-gradient(rgba(6, 5, 7, .3), rgba(6, 5, 7, .5) 55%, var(--bg)); }
+}
+@media (max-width: 344px) { .nav__bar > .logo { font-size: 12.5px; } }

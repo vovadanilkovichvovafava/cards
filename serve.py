@@ -225,8 +225,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         # Кадры из базы не меняются (новая версия — новый id), их можно кешировать навсегда
-        self.send_header("Cache-Control", "public, max-age=31536000, immutable" if self.cache_forever
-                         else "no-store, must-revalidate")
+        self.send_header("Cache-Control", self.cache_forever if isinstance(self.cache_forever, str) else  # черновик задаёт свой срок
+                         "public, max-age=31536000, immutable" if self.cache_forever else "no-store, must-revalidate")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         super().end_headers()
@@ -292,6 +292,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.reply(500, {"ok": False, "error": "Ошибка сервера"})
             if not path_only.startswith(("/assets/", "/media/")) and path_only not in ("/catalog.js", "/api/reviews") and "/" in path_only[1:]:
                 return self.send_404()
+            self.cache_forever = DRAFT.keep(path_only, self.path) or False
             self.path = self.path[len(DRAFT_PATH):]  # общий файл: дальше его отдаёт основной сайт
         if path_only == "/health":
             db = None

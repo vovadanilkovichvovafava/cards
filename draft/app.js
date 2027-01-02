@@ -230,9 +230,10 @@
       const still = !dragging && !vel.x && !vel.y
         && Math.abs(tgt.x - cur.x) < 0.02 && Math.abs(tgt.y - cur.y) < 0.02
         && Math.abs(thx - hx) < 0.002 && Math.abs(thy - hy) < 0.002;
+      if (still) el.classList.remove("is-live");
       raf = still ? ((cur.x = tgt.x), (cur.y = tgt.y), (hx = thx), (hy = thy), render(), null) : requestAnimationFrame(tick);
     }
-    const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const wake = () => { if (!raf) el.classList.add("is-live"), raf = requestAnimationFrame(tick); };
 
     // Сразу (для покадровых анимаций) и плавно (для курсора)
     function pose(x, y = 0) { hx = thx = x; hy = thy = y; render(); }
@@ -446,7 +447,7 @@
   $$(".drawer").forEach((d) => {
     d.addEventListener("click", (e) => {
       if (e.target === d || e.target.closest("[data-dclose]")) closeDrawer();
-      else if (e.target.closest("a[href^='#']")) closeDrawer(false);
+      else if (e.target.closest("a[href^='#']") || (PAGE === "index" && e.target.closest("a[href='./#promo']"))) closeDrawer(false);
     });
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer) closeDrawer(); });
@@ -462,7 +463,7 @@
   });
   burger.addEventListener("click", () => openDrawer("#menuDrawer", burger));
   // В меню видно, где ты сейчас
-  $$(".menu a").forEach((a) => a.pathname === location.pathname && a.setAttribute("aria-current", "page"));
+  $$(".menu a").forEach((a) => a.pathname === location.pathname && !a.hash && a.setAttribute("aria-current", "page"));
 
   // Соцсети: пока ссылки нет — честно говорим «скоро» вместо пустой страницы
   const SOCIAL = {
@@ -596,8 +597,9 @@
   //  За ней стоит первая карта серии — peek() один раз приподнимает её и возвращает внутрь
   // ---------------------------------------------------------------
   const noPack = (u) => `<span class="bst__pack bst__pack--none"><b>${esc(u.short || u.name)}</b></span>`;
+  const BV = "?v=2";  // менять при замене картинок в assets/boosters
   const booster = (u, sizes, lazy = true) => `<span class="bst" data-bst="${u.id}"><span class="bst__in"><img class="bst__card" alt="" width="400" height="539" draggable="false" hidden>${u.booster
-    ? `<img class="bst__pack" src="assets/boosters/sm/${u.booster}.webp" srcset="assets/boosters/sm/${u.booster}.webp 340w, assets/boosters/${u.booster}.webp 640w" sizes="${sizes}" alt="" width="678" height="1062" draggable="false"${lazy ? ' loading="lazy"' : ""}>` : noPack(u)}</span></span>`;
+    ? `<img class="bst__pack" src="assets/boosters/sm/${u.booster}.webp${BV}" srcset="assets/boosters/sm/${u.booster}.webp${BV} 340w, assets/boosters/${u.booster}.webp${BV} 640w" sizes="${sizes}" alt="" width="678" height="1062" draggable="false"${lazy ? ' loading="lazy"' : ""}>` : noPack(u)}</span></span>`;
   // Картинка упаковки не загрузилась — нейтральная заглушка с названием серии
   document.addEventListener("error", (e) => {
     const x = e.target;
@@ -639,9 +641,12 @@
         sl.style.setProperty("--a", Math.min(a, 1).toFixed(3));
         sl.style.zIndex = 5 - Math.round(a * 2);
         sl.classList.toggle("is-off", Math.abs(d) > 1.55);
+        sl.classList.toggle("is-far", Math.abs(d) > 2.1);
       });
     }
+    const cap = $(".hx__cap");
     function show() {
+      if (!reduceMotion && stage.classList.contains("is-ready")) cap.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "ease-out" });
       const u = UNIVERSES[at], n = inSeries(u.id), list = WORKS.filter((w) => w.c.universe === u.id);
       slides.forEach((sl, i) => {
         sl.classList.toggle("is-on", i === at);
@@ -664,7 +669,7 @@
       quiet();
       at = (at + k + N * 2) % N;
       show();
-      if (!canHover) later(650);
+      if (!canHover) later(900);
     }
     $$("[data-hx]").forEach((b) => b.addEventListener("click", () => go2(+b.dataset.hx)));
     stage.addEventListener("keydown", (e) => {
@@ -679,8 +684,9 @@
       const dx = e.clientX - drag.x;
       if (!moved && Math.abs(dx) < 8) return;
       if (!moved) moved = true, stage.classList.add("is-drag"), quiet();
-      drag.off = Math.max(-1, Math.min(1, dx / step()));
-      place(drag.off);
+      if (!drag.w) drag.w = step();  // ширину меряем один раз за жест, а двигаем не чаще кадра
+      drag.off = Math.max(-1, Math.min(1, dx / drag.w));
+      if (!drag.raf) drag.raf = requestAnimationFrame(() => { if (drag) drag.raf = 0, place(drag.off); });
     });
     const drop = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -1547,8 +1553,11 @@
     const items = WORKS.filter((w) => w.c.universe === id);
     $("#colTitle").textContent = u.name;
     const ic = $("#colIcon");
-    ic.src = u.booster ? `assets/boosters/sm/${u.booster}.webp` : u.icon;
+    ic.src = u.booster ? `assets/boosters/sm/${u.booster}.webp${BV}` : u.icon;
     ic.classList.toggle("is-pack", !!u.booster);
+    const bg = $("#colBg");
+    bg.style.setProperty("--c", u.glow || u.accent);
+    bg.style.backgroundImage = u.booster ? `url(assets/boosters/fon/${u.booster}.webp${BV})` : "";
     $("#colCount").textContent = items.length
       ? `${plural(items.length, "карточка", "карточки", "карточек")} — нажми, чтобы заказать`
       : "Карточки под заказ";
@@ -2246,6 +2255,14 @@
       ]);
     });
     $("#promo").hidden = false;
+    if (location.hash === "#promo") (() => {
+      // Пришли по ссылке «Акции» с другой страницы: держим блок на месте, пока выше догружаются новинки и отзывы
+      const keep = () => $("#promo").scrollIntoView({ behavior: "instant" }), ro = new ResizeObserver(keep);
+      const stop = () => ro.disconnect();
+      ro.observe(document.body);
+      ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, stop, { once: true, passive: true }));
+      setTimeout(stop, 4000);
+    })();
   }
 
   if (PAGE === "builder") initBuilder();

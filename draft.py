@@ -36,7 +36,7 @@ if(d.ok)location.replace(location.href.split("#")[0]);else e.textContent=d.error
 
 class Draft:
     def __init__(self, store, admin):
-        self.store, self.admin, self.ready = store, admin, False
+        self.store, self.admin, self.ready, self.vers = store, admin, False, {}
 
     def table(self):
         if not self.ready:
@@ -102,8 +102,28 @@ class Draft:
         part = lambda m: open(os.path.join(DIR, "partials", m[1] + ".html"), encoding="utf-8").read()
         src = next(p for p in (os.path.join(DIR, name), os.path.join(SITE, name)) if os.path.isfile(p))
         out = INCLUDE.sub(part, open(src, encoding="utf-8").read()).replace('<base href="/">', f'<base href="{PATH}/">')
+        # Версия файла — по его содержимому: телефон хранит файл, пока тот не изменится
+        out = re.sub(r'((?:src|href)=")([\w-]+\.(?:js|css))(?:\?v=\d+)?"', lambda m: f'{m[1]}{m[2]}{self.ver(m[2])}"', out)
         out = re.sub(r'\s*<script src="track\.js[^>]*></script>', "", out)  # статистика — только с настоящего сайта
-        return out.replace("</body>", '<script src="notes.js?v=1" defer></script>\n</body>')
+        return out.replace("</body>", f'<script src="notes.js{self.ver("notes.js")}" defer></script>\n</body>')
+
+    def ver(self, name):
+        p = next((p for p in (os.path.join(DIR, name), os.path.join(SITE, name)) if os.path.isfile(p)), None)
+        if not p:
+            return ""  # catalog.js собирается на лету, его не храним
+        t = os.path.getmtime(p)
+        if self.vers.get(p, (0,))[0] != t:
+            self.vers[p] = (t, hashlib.md5(open(p, "rb").read()).hexdigest()[:10])
+        return "?v=" + self.vers[p][1]
+
+    @staticmethod
+    def keep(path, full):
+        """Сколько телефон хранит файл черновика. private — чтобы общий кеш Cloudflare не отдал его без входа."""
+        if not any(os.path.isfile(os.path.join(d, path.lstrip("/"))) for d in (DIR, SITE)):
+            return None
+        if "v" in urllib.parse.parse_qs(full.partition("?")[2]):
+            return "private, max-age=31536000, immutable"
+        return "private, max-age=86400" if path.startswith("/assets/") else None
 
     def get(self, h, path, pages, collection):
         """path — адрес без PATH. Возвращает True, если ответ отправлен; False — файл общий, его отдаст основной сайт."""
@@ -121,6 +141,7 @@ class Draft:
             self._send(h, 403, CLOSED.encode() if name else b"", "text/html; charset=utf-8")
             return True
         if name:
+            h.cache_forever = "private, no-cache"  # «Назад» открывается мгновенно
             h.send_text(self.page(name).encode(), "text/html; charset=utf-8")
             return True
         if path == "/api/notes":
@@ -132,6 +153,7 @@ class Draft:
             return True
         full = os.path.realpath(os.path.join(DIR, path.lstrip("/")))
         if full.startswith(os.path.realpath(DIR) + os.sep) and os.path.isfile(full) and not full.endswith(".html"):
+            h.cache_forever = self.keep(path, h.path) or False
             body, ctype = open(full, "rb").read(), h.guess_type(full)
             h.send_text(body, ctype) if full.endswith((".css", ".js")) else h.send_body(200, ctype, body)
             return True
